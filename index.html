@@ -223,6 +223,75 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 @media(min-width:760px){.app{max-width:1120px}.main{padding:24px 28px}.top,.mechanic-head{padding-left:28px;padding-right:28px}.nav{width:min(1120px,100%)}#customer .main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#customer .main>*{min-width:0}#customer .overview-block,#customer .vehicle-selector-section,#customer .estimate-section,#customer #request,#customer .trust,#customer .customer-extra,#customer #requestHistory{grid-column:1/-1}}
 
 .feature-studio{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}.studio-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.studio-card h4{margin:0 0 7px;font-size:14px}.studio-card p{font-size:12px;color:var(--muted);margin:5px 0 10px}.studio-card .field{margin:7px 0}.studio-actions{display:flex;gap:8px;flex-wrap:wrap}.studio-actions button,.studio-card button{font-size:11px}.studio-output{background:#f1fbf9;border:1px solid #c9f2e9;border-radius:10px;padding:10px;font-size:12px;margin-top:9px;white-space:pre-wrap}.studio-chip{display:inline-block;background:#e9e5ff;color:#4934a5;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800;margin:3px}.studio-list{padding-left:17px;font-size:12px;color:var(--slate)}.studio-list li{margin:5px 0}.dark-demo{--bg:#0b2029;--card:#132f3a;--paper:#102a34;--text:#eff8fa;--line:#294752;--muted:#a8bbc2}.dark-demo .studio-card,.dark-demo .card,.dark-demo .feature-panel{background:#132f3a;color:#eff8fa;border-color:#294752}.dark-demo .studio-card p,.dark-demo .studio-list{color:#bfd0d5}
+
+/* Layout tidy-up: consistent spacing, aligned sections and readable grids */
+html{scroll-behavior:smooth}
+body{line-height:1.5}
+.app{width:100%;max-width:520px}
+.main{display:flex;flex-direction:column;gap:16px;padding:18px}
+.main>*{width:100%;min-width:0;margin-top:0;margin-bottom:0}
+.auth-card,.card,.mechanic-profile,.feature-panel,.customer-extra{margin:0}
+.section{margin:0}
+.section-head{gap:12px;flex-wrap:wrap}
+.section-head h2{line-height:1.35}
+.overview-block{margin:0}
+.vehicle-select-grid{gap:12px}
+.feature-grid{gap:12px}
+.feature-panel{padding:17px}
+.customer-extra{margin:0;padding:20px}
+.feature-studio{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.studio-card{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:17px}
+.studio-card p{min-height:36px;line-height:1.55}
+.studio-card .field{margin:2px 0}
+.studio-card button{min-height:42px}
+.studio-output{line-height:1.55;overflow-wrap:anywhere}
+.nav{gap:8px}
+.nav button{min-width:0;line-height:1.3;padding:9px 6px}
+.nav .view-switch{flex:1.2}
+.nav button[data-tab="mechanic"]{flex:.7}
+@media(max-width:560px){
+ .main{gap:14px;padding:15px 13px}
+ .top{padding:17px 16px 20px}
+ .top h1{font-size:27px}
+ .customer-extra{padding:16px;border-radius:17px}
+ .feature-studio{grid-template-columns:1fr;gap:11px}
+ .studio-card{padding:15px}
+ .studio-card p{min-height:0}
+ .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .metric-card{overflow:hidden}
+ .trust{flex-direction:column}
+ .auth-actions{flex-direction:column}
+ .job-detail-grid{grid-template-columns:1fr}
+ .job-detail-wide{grid-column:auto}
+}
+@media(min-width:760px){
+ body{padding:24px 24px 110px}
+ .app{max-width:1180px}
+ .main{max-width:1100px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;padding:30px 34px 40px}
+ #customer .main>*{grid-column:1/-1;min-width:0}
+ #customer .main>.vehicle-selector-section,
+ #customer .main>.section:nth-of-type(4){grid-column:span 1}
+ #customer .main>.overview-block,
+ #customer .main>.estimate-section,
+ #customer .main>#request,
+ #customer .main>.note,
+ #customer .main>.trust,
+ #customer .main>.customer-extra,
+ #customer .main>#requestHistory,
+ #customer .main>#mechoFeatureStudio{grid-column:1/-1}
+ #customer .main>.feature-panel:not(#requestHistory){grid-column:1/-1}
+ #customer .main>#request{max-width:520px;justify-self:center}
+ #customer .main>.trust{max-width:700px;justify-self:center}
+ #mechanic .main{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr);align-items:start;gap:20px}
+ #mechanic .main>*{min-width:0}
+ .feature-studio{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+ .customer-extra{padding:24px}
+ .nav{width:min(1120px,calc(100vw - 48px));gap:12px}
+}
+@media(min-width:1050px){
+ #customer .main{column-gap:28px}
+ .feature-studio{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style></head>
 <body><div class="app">
 <section id="customer" class="panel active">
