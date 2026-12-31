@@ -170,6 +170,32 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
   .choice { min-height: 100px; }
 }
 
+
+/* Customer dashboard additions */
+.customer-extra { grid-column: 1 / -1; width: 100%; margin-top: 8px; padding: 22px; border: 1px solid #e5ecef; border-radius: 22px; background: #fff; box-shadow: 0 12px 32px rgba(7,27,36,.045); }
+.extra-heading { margin-bottom: 17px; }
+.extra-heading h2 { margin: 5px 0 6px; color: var(--ink); }
+.extra-heading p { margin: 0; }
+.service-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.service-card { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #e8eef0; border-radius: 16px; background: #f8fbfb; }
+.service-card > span { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 13px; background: #e6fbf7; font-size: 22px; }
+.service-card b, .how-card b { display: block; color: var(--ink); font-size: 14px; }
+.service-card p, .how-card p { margin: 5px 0 0; color: #667980; font-size: 12px; line-height: 1.55; }
+.how-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.how-card { padding: 17px; border-radius: 16px; background: #f4f8f9; }
+.how-number { display: inline-block; margin-bottom: 12px; color: #009f89; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; }
+.faq-panel details { padding: 15px 2px; border-top: 1px solid #e8eef0; }
+.faq-panel details:first-of-type { border-top: 0; }
+.faq-panel summary { color: var(--ink); cursor: pointer; font-size: 13px; font-weight: 750; list-style-position: inside; }
+.faq-panel details p { margin: 10px 0 0 22px; color: #667980; font-size: 12px; line-height: 1.65; }
+.customer-demo-foot { grid-column: 1 / -1; margin: 0; color: #7b8d93; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-align: center; }
+@media (max-width: 560px) {
+  .customer-extra { padding: 17px; border-radius: 18px; }
+  .service-grid { grid-template-columns: 1fr; }
+  .how-grid { grid-template-columns: 1fr; }
+  .how-card { display: grid; grid-template-columns: 42px 1fr; column-gap: 8px; align-items: center; }
+  .how-number { grid-row: span 2; margin: 0; }
+}
 </style></head>
 <body><div class="app">
 <section id="customer" class="panel active">
@@ -221,6 +247,34 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 <section class="section"><div class="section-head"><h2>3. Add a fictional demo area</h2></div><label class="location"><span class="pin">📍</span><input id="place" placeholder="e.g. Sample Sector 62" value=""></label><p class="small" style="margin:7px 2px">Use a made-up area only. This stays in your browser preview.</p></section>
 <button class="primary" id="request">PREVIEW DEMO REQUEST →</button><p class="note">Demo only · No live dispatch, service booking or payment.</p>
 <div class="trust"><div><strong>✨ Simple flow</strong>Choose, review, preview</div><div><strong>🔒 Demo safe</strong>No real mechanic contacted</div></div>
+
+<section class="customer-extra" aria-labelledby="serviceExploreTitle">
+  <div class="extra-heading"><span class="overview-kicker">EXPLORE MECHO</span><h2 id="serviceExploreTitle">What can Mecho help with?</h2><p class="small">Browse example service categories. These are informational demo cards only.</p></div>
+  <div class="service-grid">
+    <article class="service-card"><span>🛞</span><div><b>Tyre & puncture</b><p>Example help for flat tyres and basic tyre checks.</p></div></article>
+    <article class="service-card"><span>🔋</span><div><b>Battery & starting</b><p>Example checks for battery and starting concerns.</p></div></article>
+    <article class="service-card"><span>⚙️</span><div><b>General maintenance</b><p>Illustrative routine checks and maintenance topics.</p></div></article>
+    <article class="service-card"><span>🛑</span><div><b>Brake & safety checks</b><p>Learn about common inspection categories.</p></div></article>
+  </div>
+</section>
+
+<section class="customer-extra" aria-labelledby="howMechoWorksTitle">
+  <div class="extra-heading"><span class="overview-kicker">A SIMPLE EXPERIENCE</span><h2 id="howMechoWorksTitle">How the demo works</h2></div>
+  <div class="how-grid">
+    <article class="how-card"><span class="how-number">01</span><b>Choose a vehicle</b><p>Select a sample bike, scooter or car.</p></article>
+    <article class="how-card"><span class="how-number">02</span><b>Pick an issue</b><p>Choose an example problem to explore the flow.</p></article>
+    <article class="how-card"><span class="how-number">03</span><b>Review the preview</b><p>See a sample summary without contacting anyone.</p></article>
+  </div>
+</section>
+
+<section class="customer-extra faq-panel" aria-labelledby="customerFaqTitle">
+  <div class="extra-heading"><span class="overview-kicker">NEED A QUICK ANSWER?</span><h2 id="customerFaqTitle">Customer FAQs</h2></div>
+  <details><summary>Is this a real service booking?</summary><p>No. Mecho is currently a demo experience. It does not contact mechanics, create real bookings or process payments.</p></details>
+  <details><summary>Should I enter my real location?</summary><p>No. Use a fictional demo area only. The preview is designed to demonstrate the interface.</p></details>
+  <details><summary>Can I change my vehicle or issue?</summary><p>Yes. Select another sample vehicle or issue before opening the demo request preview.</p></details>
+  <details><summary>How does mechanic access work?</summary><p>Mechanic access is reviewed by the demo administrator. Selecting “Apply as Mechanic” does not grant mechanic access automatically.</p></details>
+</section>
+<p class="customer-demo-foot">MECHO CUSTOMER PREVIEW · SAMPLE INFORMATION ONLY</p>
 </main></section>
 <section id="mechanic" class="panel"><header class="mechanic-head"><div class="bar"><div><div class="brand">me<span>cho.</span> <span style="font-size:12px;color:#b6c8ce">PARTNER</span></div></div><div style="display:flex;align-items:center;gap:10px"><span class="online" id="mechanicAvailabilityBadge">● OFFLINE</span><button class="secondary" id="mechanicLogout" type="button" style="padding:9px 12px;background:#ffffff12;border-color:#ffffff35;color:#fff">LOG OUT</button></div></div><h1>Your partner space</h1><p class="sub">Explore the mechanic experience using sample requests.</p></header><main class="main"><section class="mechanic-profile"><div class="section-head"><h2>My mechanic profile</h2><span class="badge" id="mechanicVerifiedBadge">VERIFIED</span></div><div class="availability-row"><div><div class="small">AVAILABILITY</div><div class="availability-state offline" id="mechanicAvailabilityText">● Offline</div></div><button class="availability-toggle offline" id="availabilityToggle" type="button">GO ONLINE</button></div><div class="profile-detail" id="mechanicProfileName">Loading profile…</div><div class="profile-detail" id="mechanicProfileSkills">Skills: Loading…</div><div class="profile-detail" id="mechanicProfileVehicles">Vehicles: Loading…</div><p class="mechanic-feedback" id="mechanicFeedback" role="status" aria-live="polite"></p></section>
 <section class="overview-block mechanic-overview" aria-label="Mechanic demo overview">
