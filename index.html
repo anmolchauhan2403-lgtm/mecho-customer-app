@@ -73,6 +73,83 @@ button{ -webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 @media(hover:hover){.choice:hover,.issue:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.primary:hover,.accept:hover,.progress-btn:hover{filter:brightness(1.025)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Responsive desktop and tablet layout */
+@media (min-width: 760px) {
+  body { padding: 24px 24px 104px; }
+  .app {
+    width: 100%;
+    max-width: 1180px;
+    min-height: calc(100vh - 48px);
+    margin: 0 auto;
+    padding-bottom: 28px;
+    border-radius: 28px;
+    overflow: visible;
+    box-shadow: 0 18px 60px rgba(7,27,36,.10);
+  }
+  .top { padding: 30px 38px 34px; border-radius: 0 0 28px 28px; }
+  .mechanic-head { padding: 30px 38px 34px; border-radius: 0 0 28px 28px; }
+  .top h1 { max-width: 680px; font-size: clamp(34px, 4vw, 48px); }
+  .top .sub { max-width: 560px; font-size: 15px; }
+  .hello { font-size: 14px; }
+  .brand { font-size: 29px; }
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 30px 34px 36px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 24px;
+    row-gap: 8px;
+    align-items: start;
+  }
+  #customer .main > .auth-card,
+  #customer .main > #request,
+  #customer .main > .note,
+  #customer .main > .trust { grid-column: 1 / -1; }
+  #customer .main > .section:nth-of-type(2),
+  #customer .main > .section:nth-of-type(3) { min-width: 0; }
+  #customer .main > .section:nth-of-type(4) { grid-column: 1 / -1; }
+  #customer .main > #request { max-width: 520px; justify-self: center; min-width: 320px; }
+  #customer .main > .note { margin-top: 0; }
+  #customer .main > .trust { max-width: 650px; width: 100%; justify-self: center; }
+  .choice { min-height: 112px; }
+  .issue { min-height: 78px; }
+  .mechanic-head h1 { font-size: 34px; }
+  #mechanic .main { grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr); }
+  #mechanic .main > .mechanic-profile { grid-column: 1; grid-row: 1 / span 2; }
+  #mechanic .main > .section-head { grid-column: 2; grid-row: 1; align-self: end; }
+  #mechanic .main > #jobCard { grid-column: 2; grid-row: 2; }
+  #mechanic .main > .card:not(#jobCard) { grid-column: 1 / -1; }
+  .admin-dashboard { padding: 22px; }
+  .admin-section { margin-top: 20px; }
+  .nav {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    width: min(1120px, calc(100vw - 48px));
+    transform: translateX(-50%);
+    border: 1px solid #e5ecef;
+    border-radius: 18px;
+    padding: 10px 18px;
+    box-shadow: 0 12px 35px rgba(7,27,36,.13);
+  }
+  .nav button { font-size: 13px; padding: 8px 12px; }
+  .nav button strong { font-size: 20px; }
+  .modal { align-items: center; }
+  .sheet { width: min(560px, 100%); border-radius: 22px; }
+}
+@media (min-width: 1100px) {
+  #customer .main { padding-left: 48px; padding-right: 48px; column-gap: 34px; }
+  #mechanic .main { padding-left: 48px; padding-right: 48px; column-gap: 34px; }
+  .section h2 { font-size: 17px; }
+  .card, .auth-card, .mechanic-profile { padding: 21px; }
+}
+@media (min-width: 760px) and (max-width: 900px) {
+  .main { padding-left: 22px; padding-right: 22px; gap: 8px 16px; }
+  .choice { min-height: 100px; }
+}
+
 </style></head>
 <body><div class="app">
 <section id="customer" class="panel active">
