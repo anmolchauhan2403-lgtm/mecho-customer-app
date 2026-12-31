@@ -222,7 +222,7 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 <button class="primary" id="request">PREVIEW DEMO REQUEST →</button><p class="note">Demo only · No live dispatch, service booking or payment.</p>
 <div class="trust"><div><strong>✨ Simple flow</strong>Choose, review, preview</div><div><strong>🔒 Demo safe</strong>No real mechanic contacted</div></div>
 </main></section>
-<section id="mechanic" class="panel"><header class="mechanic-head"><div class="bar"><div><div class="brand">me<span>cho.</span> <span style="font-size:12px;color:#b6c8ce">PARTNER</span></div></div><span class="online" id="mechanicAvailabilityBadge">● OFFLINE</span></div><h1>Your partner space</h1><p class="sub">Explore the mechanic experience using sample requests.</p></header><main class="main"><section class="mechanic-profile"><div class="section-head"><h2>My mechanic profile</h2><span class="badge" id="mechanicVerifiedBadge">VERIFIED</span></div><div class="availability-row"><div><div class="small">AVAILABILITY</div><div class="availability-state offline" id="mechanicAvailabilityText">● Offline</div></div><button class="availability-toggle offline" id="availabilityToggle" type="button">GO ONLINE</button></div><div class="profile-detail" id="mechanicProfileName">Loading profile…</div><div class="profile-detail" id="mechanicProfileSkills">Skills: Loading…</div><div class="profile-detail" id="mechanicProfileVehicles">Vehicles: Loading…</div><p class="mechanic-feedback" id="mechanicFeedback" role="status" aria-live="polite"></p></section>
+<section id="mechanic" class="panel"><header class="mechanic-head"><div class="bar"><div><div class="brand">me<span>cho.</span> <span style="font-size:12px;color:#b6c8ce">PARTNER</span></div></div><div style="display:flex;align-items:center;gap:10px"><span class="online" id="mechanicAvailabilityBadge">● OFFLINE</span><button class="secondary" id="mechanicLogout" type="button" style="padding:9px 12px;background:#ffffff12;border-color:#ffffff35;color:#fff">LOG OUT</button></div></div><h1>Your partner space</h1><p class="sub">Explore the mechanic experience using sample requests.</p></header><main class="main"><section class="mechanic-profile"><div class="section-head"><h2>My mechanic profile</h2><span class="badge" id="mechanicVerifiedBadge">VERIFIED</span></div><div class="availability-row"><div><div class="small">AVAILABILITY</div><div class="availability-state offline" id="mechanicAvailabilityText">● Offline</div></div><button class="availability-toggle offline" id="availabilityToggle" type="button">GO ONLINE</button></div><div class="profile-detail" id="mechanicProfileName">Loading profile…</div><div class="profile-detail" id="mechanicProfileSkills">Skills: Loading…</div><div class="profile-detail" id="mechanicProfileVehicles">Vehicles: Loading…</div><p class="mechanic-feedback" id="mechanicFeedback" role="status" aria-live="polite"></p></section>
 <section class="overview-block mechanic-overview" aria-label="Mechanic demo overview">
   <div class="overview-title"><div><span class="overview-kicker">PARTNER SNAPSHOT</span><h2>Demo performance</h2></div><span class="overview-live"><i></i> SAMPLE DATA</span></div>
   <div class="overview-grid">
@@ -415,19 +415,23 @@ document.getElementById('authForm').addEventListener('submit', async (event) => 
   }
 });
 
-document.getElementById('logout').addEventListener('click', async () => {
+async function signOutMecho(button) {
   if (!supabaseClient) return;
-  const button = document.getElementById('logout');
   button.disabled = true;
   const { error } = await supabaseClient.auth.signOut();
   button.disabled = false;
   if (error) {
-    document.getElementById('accountMessage').textContent = error.message;
+    const accountMessage = document.getElementById('accountMessage');
+    if (accountMessage) accountMessage.textContent = error.message;
+    const mechanicFeedback = document.getElementById('mechanicFeedback');
+    if (mechanicFeedback) mechanicFeedback.textContent = 'Sign out failed: ' + error.message;
   } else {
     setAuthMode('signin');
     showAuthMessage('You have been signed out.', 'success');
   }
-});
+}
+document.getElementById('logout').addEventListener('click', event => signOutMecho(event.currentTarget));
+document.getElementById('mechanicLogout').addEventListener('click', event => signOutMecho(event.currentTarget));
 
 function choose(container,selector,variable){document.querySelectorAll(container+' '+selector).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(container+' '+selector).forEach(x=>x.classList.remove('active'));b.classList.add('active');if(variable==='vehicle')vehicle=b.dataset.value;else issue=b.dataset.value;}));}
 choose('#vehicles','.choice','vehicle');choose('#issues','.issue','issue');
