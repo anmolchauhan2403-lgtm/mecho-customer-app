@@ -134,11 +134,20 @@ async function renderAuth(session) {
   document.getElementById('helloText').textContent = 'Welcome to Mecho!';
   const profile = await loadProfile(user);
   const displayName = profile && profile.full_name ? profile.full_name : (user.user_metadata?.full_name || 'Customer');
-  const role = profile && profile.role ? profile.role : 'customer';
+  let role = profile && profile.role ? profile.role : 'customer';
+
+  // If the profile read is blocked or unavailable, ask Supabase's
+  // authenticated admin-check function before showing the customer role.
+  if (role !== 'admin') {
+    const { data: isAdmin, error: adminCheckError } = await supabaseClient.rpc('is_mecho_admin');
+    if (!adminCheckError && isAdmin === true) role = 'admin';
+    if (adminCheckError) console.warn('Admin role check:', adminCheckError.message);
+  }
+
   document.getElementById('accountName').textContent = displayName + ' · ' + role;
   const adminDashboard = document.getElementById('adminDashboard');
   adminDashboard.hidden = role !== 'admin';
-  if (role === 'admin') loadAdminDashboard();
+  if (role === 'admin') await loadAdminDashboard();
 }
 
 async function initialiseAuth() {
