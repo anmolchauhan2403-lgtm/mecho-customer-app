@@ -180,7 +180,7 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
     <h2 id="authTitle">Your Mecho account</h2>
     <p id="authIntro">Sign in or create an account to get started.</p>
     <form id="authForm">
-      <input class="field" id="fullName" type="text" autocomplete="name" placeholder="Your full name" maxlength="80">
+      <input class="field hidden" id="fullName" type="text" autocomplete="name" placeholder="Your full name" maxlength="80">
       <input class="field" id="email" type="email" autocomplete="email" placeholder="Email address" required>
       <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" minlength="8" required>
       <div class="auth-actions"><button class="primary" id="authSubmit" type="submit">SIGN IN</button><button class="secondary" id="modeToggle" type="button">CREATE ACCOUNT</button></div>
@@ -273,6 +273,7 @@ function setAuthMode(mode) {
   showAuthMessage('');
 }
 document.getElementById('modeToggle').addEventListener('click', () => setAuthMode(authMode === 'signin' ? 'signup' : 'signin'));
+setAuthMode('signin');
 
 async function loadProfile(user) {
   // RLS should allow a signed-in user to read only their own profile row.
