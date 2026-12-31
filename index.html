@@ -171,6 +171,16 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 }
 
 
+/* Cascading vehicle selector */
+.vehicle-select-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+.vehicle-select-field { display:flex; flex-direction:column; gap:7px; min-width:0; color:#61757c; font-size:10px; font-weight:850; letter-spacing:1px; }
+.vehicle-select-field .field { width:100%; min-width:0; margin:0; color:#102d37; background:#f8fbfb; border:1px solid #dce7e9; }
+.vehicle-selected-preview { display:flex; align-items:center; gap:12px; margin-top:15px; padding:13px 15px; border:1px solid #bdeee5; border-radius:15px; background:#edfbf8; }
+.vehicle-selected-preview > span { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:#d8f7f0; font-size:21px; }
+.vehicle-selected-preview small { display:block; margin-bottom:4px; color:#168b7b; font-size:9px; font-weight:900; letter-spacing:1.2px; }
+.vehicle-selected-preview strong { color:#102d37; font-size:14px; }
+.vehicle-catalog-note { margin:11px 2px 0; line-height:1.55; }
+@media(max-width:560px) { .vehicle-select-grid { grid-template-columns:1fr; gap:10px; } }
 /* Customer dashboard additions */
 .customer-extra { grid-column: 1 / -1; width: 100%; margin-top: 8px; padding: 22px; border: 1px solid #e5ecef; border-radius: 22px; background: #fff; box-shadow: 0 12px 32px rgba(7,27,36,.045); }
 .extra-heading { margin-bottom: 17px; }
@@ -242,7 +252,17 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
     <article class="metric-card"><span class="metric-icon">🛠️</span><span class="metric-label">SAMPLE ISSUE</span><strong id="customerMetricIssue">Puncture / flat tyre</strong><small>Selected issue</small></article>
   </div>
 </section>
-<section class="section"><div class="section-head"><h2>1. Choose a sample vehicle</h2><span class="small">Pick one</span></div><div class="grid" id="vehicles"><button class="choice active" data-value="Bike"><span class="emoji">🏍️</span><b>Bike</b></button><button class="choice" data-value="Scooter"><span class="emoji">🛵</span><b>Scooter</b></button><button class="choice" data-value="Car"><span class="emoji">🚗</span><b>Car</b></button></div></section>
+<section class="section vehicle-selector-section">
+  <div class="section-head"><h2>1. Select your sample vehicle</h2><span class="small">4 quick steps</span></div>
+  <div class="vehicle-select-grid">
+    <label class="vehicle-select-field"><span>01 · CATEGORY</span><select class="field" id="vehicleCategory"><option value="Bike">Bike / Motorcycle</option><option value="Scooter">Scooter</option><option value="Car">Car</option><option value="Truck">Truck / Pickup</option><option value="Three-wheeler">Three-wheeler / Auto</option></select></label>
+    <label class="vehicle-select-field"><span>02 · COMPANY</span><select class="field" id="vehicleCompany"></select></label>
+    <label class="vehicle-select-field"><span>03 · MODEL</span><select class="field" id="vehicleModel"></select></label>
+    <label class="vehicle-select-field"><span>04 · FUEL TYPE</span><select class="field" id="vehicleFuel"></select></label>
+  </div>
+  <div class="vehicle-selected-preview"><span>🚘</span><div><small>SELECTED VEHICLE</small><strong id="vehicleSelectionSummary">Hero Splendor Plus · Petrol</strong></div></div>
+  <p class="small vehicle-catalog-note">India-market catalogue snapshot · Dec 2026. Model and fuel availability can vary by year and variant; verify the exact variant with the manufacturer.</p>
+</section>
 <section class="section"><div class="section-head"><h2>2. Pick a sample issue</h2><span class="small">Choose one</span></div><div class="issues" id="issues"><button class="issue active" data-value="Puncture / flat tyre"><span class="emoji">🛞</span><b>Puncture / flat tyre</b></button><button class="issue" data-value="Vehicle won't start"><span class="emoji">🔑</span><b>Won't start</b></button><button class="issue" data-value="Battery problem"><span class="emoji">🔋</span><b>Battery problem</b></button><button class="issue" data-value="Engine problem"><span class="emoji">⚙️</span><b>Engine problem</b></button><button class="issue" data-value="Brake problem"><span class="emoji">🛑</span><b>Brake problem</b></button><button class="issue" data-value="Other problem"><span class="emoji">➕</span><b>Other problem</b></button></div></section>
 <section class="section"><div class="section-head"><h2>3. Add a fictional demo area</h2></div><label class="location"><span class="pin">📍</span><input id="place" placeholder="e.g. Sample Sector 62" value=""></label><p class="small" style="margin:7px 2px">Use a made-up area only. This stays in your browser preview.</p></section>
 <button class="primary" id="request">PREVIEW DEMO REQUEST →</button><p class="note">Demo only · No live dispatch, service booking or payment.</p>
@@ -302,7 +322,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_cfl9XYfXcIiEWDPxog85cA_HOPXkbS1
 let supabaseClient = null;
 let currentUserRole = 'customer';
 let authMode = "signin";
-let vehicle='Bike',issue='Puncture / flat tyre',step=0;
+let vehicle='Hero Splendor Plus · Petrol',issue='Puncture / flat tyre',step=0;
 
 const authMessage = document.getElementById('authMessage');
 function showAuthMessage(message, type='') {
@@ -532,13 +552,109 @@ document.getElementById('chooseMechanic').addEventListener('click', () => finish
 
 function choose(container,selector,variable){document.querySelectorAll(container+' '+selector).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(container+' '+selector).forEach(x=>x.classList.remove('active'));b.classList.add('active');if(variable==='vehicle')vehicle=b.dataset.value;else issue=b.dataset.value;}));}
 choose('#vehicles','.choice','vehicle');choose('#issues','.issue','issue');
+const vehicleCatalog = {
+  "Bike": {
+    "Hero": {"Splendor Plus":["Petrol"],"HF Deluxe":["Petrol"],"Passion Plus":["Petrol"],"Glamour":["Petrol"],"Xtreme 125R":["Petrol"],"Karizma XMR":["Petrol"]},
+    "Honda": {"Shine 100":["Petrol"],"Shine 125":["Petrol"],"SP125":["Petrol"],"Unicorn":["Petrol"],"Hornet 2.0":["Petrol"],"CB350":["Petrol"]},
+    "Bajaj": {"Pulsar 125":["Petrol"],"Pulsar N160":["Petrol"],"Pulsar NS200":["Petrol"],"Pulsar N250":["Petrol"],"Dominar 400":["Petrol"],"Freedom 125":["Petrol","CNG"],"Platina 110":["Petrol"]},
+    "TVS": {"Radeon":["Petrol"],"Raider 125":["Petrol"],"Apache RTR 160":["Petrol"],"Apache RTR 200 4V":["Petrol"],"Ronin":["Petrol"],"Apache RR 310":["Petrol"]},
+    "Royal Enfield": {"Hunter 350":["Petrol"],"Classic 350":["Petrol"],"Bullet 350":["Petrol"],"Meteor 350":["Petrol"],"Himalayan 450":["Petrol"],"Guerrilla 450":["Petrol"]},
+    "Yamaha": {"FZ-S FI":["Petrol"],"MT-15":["Petrol"],"R15":["Petrol"],"FZ-X":["Petrol"]},
+    "Suzuki": {"Gixxer":["Petrol"],"Gixxer SF":["Petrol"],"V-Strom SX":["Petrol"]},
+    "KTM": {"Duke 200":["Petrol"],"Duke 250":["Petrol"],"Duke 390":["Petrol"],"RC 200":["Petrol"],"Adventure 390":["Petrol"]}
+  },
+  "Scooter": {
+    "Honda": {"Activa":["Petrol"],"Activa 125":["Petrol"],"Dio":["Petrol"],"Dio 125":["Petrol"],"QC1":["Electric"],"QC3":["Electric"]},
+    "TVS": {"Jupiter":["Petrol"],"Jupiter 125":["Petrol"],"Ntorq 125":["Petrol"],"Zest 110":["Petrol"],"iQube":["Electric"],"X":["Electric"],"Orbiter":["Electric"]},
+    "Suzuki": {"Access 125":["Petrol"],"Burgman Street":["Petrol"],"Avenis":["Petrol"],"e-Access":["Electric"]},
+    "Hero": {"Pleasure Plus":["Petrol"],"Destini 125":["Petrol"],"Xoom 110":["Petrol"],"Xoom 125":["Petrol"],"Vida V2":["Electric"]},
+    "Bajaj": {"Chetak":["Electric"]},
+    "Ather": {"Rizta":["Electric"],"450X":["Electric"],"450S":["Electric"]},
+    "Ola Electric": {"S1 X":["Electric"],"S1 Pro":["Electric"]},
+    "Yamaha": {"Fascino 125":["Petrol"],"Ray ZR 125":["Petrol"]}
+  },
+  "Car": {
+    "Maruti Suzuki": {"Alto K10":["Petrol","CNG"],"S-Presso":["Petrol","CNG"],"Wagon R":["Petrol","CNG"],"Swift":["Petrol","CNG"],"Baleno":["Petrol","CNG"],"Dzire":["Petrol","CNG"],"Brezza":["Petrol","CNG"],"Fronx":["Petrol","CNG"],"Grand Vitara":["Petrol","CNG","Hybrid"],"Ertiga":["Petrol","CNG"],"e Vitara":["Electric"]},
+    "Hyundai": {"Grand i10 Nios":["Petrol","CNG"],"i20":["Petrol"],"Exter":["Petrol","CNG"],"Aura":["Petrol","CNG"],"Venue":["Petrol","Diesel"],"Creta":["Petrol","Diesel"],"Verna":["Petrol"],"Alcazar":["Petrol","Diesel"],"Creta Electric":["Electric"],"IONIQ 5":["Electric"]},
+    "Tata": {"Tiago":["Petrol","CNG","Electric"],"Tigor":["Petrol","CNG","Electric"],"Punch":["Petrol","CNG"],"Nexon":["Petrol","Diesel","CNG","Electric"],"Curvv":["Petrol","Diesel","Electric"],"Harrier":["Diesel"],"Safari":["Diesel"],"Tiago EV":["Electric"],"Punch EV":["Electric"]},
+    "Mahindra": {"XUV 3XO":["Petrol","Diesel"],"Thar":["Petrol","Diesel"],"Thar ROXX":["Petrol","Diesel"],"Scorpio N":["Petrol","Diesel"],"Scorpio Classic":["Diesel"],"Bolero":["Diesel"],"XUV700":["Petrol","Diesel"],"BE 6":["Electric"],"XEV 9e":["Electric"]},
+    "Kia": {"Sonet":["Petrol","Diesel"],"Seltos":["Petrol","Diesel"],"Carens":["Petrol","Diesel"],"Syros":["Petrol","Diesel"],"EV6":["Electric"],"EV9":["Electric"]},
+    "Toyota": {"Glanza":["Petrol","CNG"],"Taisor":["Petrol"],"Rumion":["Petrol","CNG"],"Urban Cruiser Hyryder":["Petrol","CNG","Hybrid"],"Innova Crysta":["Diesel"],"Innova Hycross":["Petrol","Hybrid"],"Fortuner":["Petrol","Diesel"],"Camry":["Hybrid"]},
+    "Honda": {"Amaze":["Petrol"],"City":["Petrol","Hybrid"],"Elevate":["Petrol"]},
+    "MG": {"Comet EV":["Electric"],"Windsor EV":["Electric"],"ZS EV":["Electric"],"Astor":["Petrol"],"Hector":["Petrol","Diesel"],"Gloster":["Diesel"]},
+    "Renault": {"Kwid":["Petrol"],"Triber":["Petrol"],"Kiger":["Petrol"]},
+    "Skoda": {"Kylaq":["Petrol"],"Slavia":["Petrol"],"Kushaq":["Petrol"],"Kodiaq":["Petrol"]},
+    "Volkswagen": {"Taigun":["Petrol"],"Virtus":["Petrol"],"Tiguan":["Petrol"]}
+  },
+  "Truck": {
+    "Tata Motors": {"Ace Gold":["Diesel","CNG"],"Intra V10":["Diesel"],"Intra V20":["Diesel"],"Yodha":["Diesel"],"407 Gold":["Diesel"],"Eicher Pro 2049":["Diesel"],"Prima":["Diesel"]},
+    "Ashok Leyland": {"Dost":["Diesel"],"Bada Dost":["Diesel"],"Partner":["Diesel"],"Ecomet":["Diesel"],"AVTR":["Diesel"]},
+    "Eicher": {"Pro 2049":["Diesel"],"Pro 2059":["Diesel"],"Pro 3015":["Diesel"],"Pro 6028":["Diesel"]},
+    "BharatBenz": {"1017R":["Diesel"],"1217R":["Diesel"],"1617R":["Diesel"],"2823R":["Diesel"]},
+    "Mahindra": {"Jeeto":["Diesel","CNG"],"Bolero Pik-Up":["Diesel"],"Veero":["Diesel"],"Furio":["Diesel"]}
+  },
+  "Three-wheeler": {
+    "Bajaj": {"RE":["CNG","Petrol","LPG"],"Maxima C":["CNG","Diesel"],"Maxima Z":["Diesel"]},
+    "TVS": {"King Deluxe":["CNG","Petrol","LPG"],"King Duramax":["CNG","Petrol"],"King EV Max":["Electric"]},
+    "Piaggio": {"Ape Xtra":["Diesel","CNG"],"Ape Auto":["CNG","Petrol","LPG"],"Ape E-City":["Electric"]},
+    "Mahindra": {"Treo":["Electric"],"Treo Zor":["Electric"],"Alfa":["Diesel","CNG"]}
+  }
+};
+function fillVehicleSelect(select, values, placeholder) {
+  select.innerHTML = '';
+  const first = document.createElement('option');
+  first.value = '';
+  first.textContent = placeholder;
+  select.appendChild(first);
+  values.forEach(value => { const option=document.createElement('option'); option.value=value; option.textContent=value; select.appendChild(option); });
+}
+function updateVehicleSummary() {
+  const category=document.getElementById('vehicleCategory').value;
+  const company=document.getElementById('vehicleCompany').value;
+  const model=document.getElementById('vehicleModel').value;
+  const fuel=document.getElementById('vehicleFuel').value;
+  vehicle = company && model && fuel ? company+' '+model+' · '+fuel : (category+' · Select company, model and fuel');
+  document.getElementById('vehicleSelectionSummary').textContent=vehicle;
+  updateCustomerOverview();
+}
+function updateVehicleCompanies(preferredCompany) {
+  const category=document.getElementById('vehicleCategory').value;
+  const companies=Object.keys(vehicleCatalog[category]||{});
+  fillVehicleSelect(document.getElementById('vehicleCompany'),companies,'Select company');
+  const company=companies.includes(preferredCompany)?preferredCompany:companies[0];
+  document.getElementById('vehicleCompany').value=company||'';
+  updateVehicleModels();
+}
+function updateVehicleModels(preferredModel) {
+  const category=document.getElementById('vehicleCategory').value;
+  const company=document.getElementById('vehicleCompany').value;
+  const models=Object.keys((vehicleCatalog[category]||{})[company]||{});
+  fillVehicleSelect(document.getElementById('vehicleModel'),models,'Select model');
+  const model=models.includes(preferredModel)?preferredModel:models[0];
+  document.getElementById('vehicleModel').value=model||'';
+  updateVehicleFuels();
+}
+function updateVehicleFuels(preferredFuel) {
+  const category=document.getElementById('vehicleCategory').value;
+  const company=document.getElementById('vehicleCompany').value;
+  const model=document.getElementById('vehicleModel').value;
+  const fuels=((vehicleCatalog[category]||{})[company]||{})[model]||[];
+  fillVehicleSelect(document.getElementById('vehicleFuel'),fuels,'Select fuel type');
+  document.getElementById('vehicleFuel').value=fuels.includes(preferredFuel)?preferredFuel:(fuels[0]||'');
+  updateVehicleSummary();
+}
+document.getElementById('vehicleCategory').addEventListener('change',()=>updateVehicleCompanies());
+document.getElementById('vehicleCompany').addEventListener('change',()=>updateVehicleModels());
+document.getElementById('vehicleModel').addEventListener('change',()=>updateVehicleFuels());
+document.getElementById('vehicleFuel').addEventListener('change',()=>updateVehicleSummary());
+updateVehicleCompanies('Hero');
 function updateCustomerOverview(status, detail) {
   document.getElementById('customerMetricVehicle').textContent = vehicle;
   document.getElementById('customerMetricIssue').textContent = issue;
   if (status) document.getElementById('customerActivityStatus').textContent = status;
   if (detail) document.getElementById('customerActivityDetail').textContent = detail;
 }
-document.querySelectorAll('#vehicles .choice,#issues .issue').forEach(button => {
+document.querySelectorAll('#issues .issue').forEach(button => {
   button.addEventListener('click', () => updateCustomerOverview());
 });
 function updateMechanicOverview() {
