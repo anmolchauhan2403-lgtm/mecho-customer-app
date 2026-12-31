@@ -234,6 +234,7 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 <div class="section-head"><h2>Incoming demo request</h2><span class="badge" id="jobStatus">DEMO REQUEST</span></div><div class="card" id="jobCard"><div class="small">✦ SAMPLE REQUEST · DEMO ONLY</div><div class="job-title" id="jobIssue">Puncture / flat tyre</div><div class="muted" id="jobVehicle">Bike</div><div class="step"><span class="dot">📍</span><div><b>Sample demo area</b><div class="small" id="jobPlace">Location not entered</div></div></div><div class="job-actions" id="jobActions"><button class="accept" id="accept">ACCEPT JOB</button><button class="decline" id="decline">NOT AVAILABLE</button></div><div id="jobProgress" class="hidden"><div class="step"><span class="dot">1</span><div><b>Demo accepted</b><div class="small">The sample request has been accepted.</div></div></div><div class="step"><span class="dot">2</span><div><b>Demo in progress</b><div class="small">Move the sample workflow to its final stage.</div></div></div><button class="progress-btn" id="nextStep">START DEMO</button></div></div><div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
 <nav class="nav"><button class="active" data-tab="customer"><strong>⌂</strong>Customer</button><button data-tab="mechanic"><strong>🛠</strong>Mechanic</button></nav>
 </div>
+<div class="modal" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div class="sheet"><span class="status">WELCOME TO MECHO</span><h2 id="roleTitle">How will you use Mecho?</h2><p>Choose the dashboard you want to explore.</p><button class="primary" id="chooseCustomer" type="button">🚗 CONTINUE AS CUSTOMER</button><button class="secondary" id="chooseMechanic" type="button" style="width:100%;margin-top:10px">🛠️ APPLY AS MECHANIC</button><p class="small" id="roleChoiceMessage" role="status" aria-live="polite">Mechanic access requires admin approval. This is a demo application only.</p></div></div>
 <div class="modal" id="modal"><div class="sheet"><span class="status">DEMO ONLY</span><h2>Review your request</h2><p>Check these details before confirming.</p><div class="step"><span class="dot">🚘</span><div><b id="reviewVehicle">Bike</b><div class="small">Vehicle</div></div></div><div class="step"><span class="dot">🛠</span><div><b id="reviewIssue">Puncture / flat tyre</b><div class="small">Problem</div></div></div><div class="step"><span class="dot">📍</span><div><b id="reviewPlace">Location not entered</b><div class="small">Pickup location</div></div></div><p>This is a design preview. No mechanic will be contacted and no real booking or payment will be made.</p><button class="primary" id="confirm">CONFIRM DEMO REQUEST</button><button class="ghost" id="close">Go back and edit</button></div></div>
 
 <!-- Supabase JS v2 client library -->
@@ -319,6 +320,7 @@ async function renderAuth(session) {
     return;
   }
   const user = session.user;
+  if (user.user_metadata?.onboarding_completed === false) document.getElementById('roleModal').classList.add('show');
   document.getElementById('accountEmail').textContent = user.email || 'Signed in';
   document.getElementById('helloText').textContent = 'Welcome to Mecho!';
   const profile = await loadProfile(user);
@@ -389,7 +391,7 @@ document.getElementById('authForm').addEventListener('submit', async (event) => 
         email,
         password,
         options: {
-          data: { full_name: fullName },
+          data: { full_name: fullName, onboarding_completed: false },
           emailRedirectTo: window.location.origin
         }
       });
@@ -397,6 +399,7 @@ document.getElementById('authForm').addEventListener('submit', async (event) => 
       if (data.session) {
         showAuthMessage('Account created and signed in successfully.', 'success');
         await renderAuth(data.session);
+        document.getElementById('roleModal').classList.add('show');
       } else {
         setAuthMode('signin');
         document.getElementById('email').value = email;
@@ -433,6 +436,43 @@ async function signOutMecho(button) {
 }
 document.getElementById('logout').addEventListener('click', event => signOutMecho(event.currentTarget));
 document.getElementById('mechanicLogout').addEventListener('click', event => signOutMecho(event.currentTarget));
+
+async function finishRoleChoice(requestMechanic) {
+  const customerButton = document.getElementById('chooseCustomer');
+  const mechanicButton = document.getElementById('chooseMechanic');
+  const message = document.getElementById('roleChoiceMessage');
+  customerButton.disabled = true;
+  mechanicButton.disabled = true;
+  message.textContent = requestMechanic ? 'Submitting demo application…' : 'Saving your choice…';
+  try {
+    const { data: { user }, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !user) throw userError || new Error('Please sign in again.');
+    if (requestMechanic) {
+      const { error } = await supabaseClient.from('mechanic_applications').insert({
+        profile_id: user.id,
+        skills: ['General maintenance'],
+        vehicle_types: ['Bike', 'Scooter', 'Car']
+      });
+      if (error) throw error;
+    }
+    const { error: updateError } = await supabaseClient.auth.updateUser({
+      data: { onboarding_completed: true, requested_role: requestMechanic ? 'mechanic' : 'customer' }
+    });
+    if (updateError) throw updateError;
+    document.getElementById('roleModal').classList.remove('show');
+    if (requestMechanic) showAuthMessage('Mechanic demo application submitted for admin review.', 'success');
+    else showAuthMessage('Customer setup complete. Welcome to Mecho!', 'success');
+    await renderAuth({ user: { ...user, user_metadata: { ...user.user_metadata, onboarding_completed: true, requested_role: requestMechanic ? 'mechanic' : 'customer' } } });
+  } catch (error) {
+    message.textContent = error.message || 'Could not save your choice. Please try again.';
+  } finally {
+    customerButton.disabled = false;
+    mechanicButton.disabled = false;
+  }
+}
+document.getElementById('chooseCustomer').addEventListener('click', () => finishRoleChoice(false));
+document.getElementById('chooseMechanic').addEventListener('click', () => finishRoleChoice(true));
+
 
 function choose(container,selector,variable){document.querySelectorAll(container+' '+selector).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(container+' '+selector).forEach(x=>x.classList.remove('active'));b.classList.add('active');if(variable==='vehicle')vehicle=b.dataset.value;else issue=b.dataset.value;}));}
 choose('#vehicles','.choice','vehicle');choose('#issues','.issue','issue');
