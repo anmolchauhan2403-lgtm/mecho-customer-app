@@ -23,6 +23,7 @@
 .step{display:flex;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.step:last-child{border:0}.dot{width:30px;height:30px;border-radius:50%;background:#e7fbf7;color:#008b76;display:grid;place-items:center;font-weight:900}.muted{color:var(--muted)}.hidden{display:none!important}
 .mechanic-head{background:var(--ink);color:white;padding:19px;border-radius:0 0 22px 22px}.mechanic-head h1{font-size:24px;margin:14px 0 4px}.online{color:var(--mint);font-size:12px;font-weight:800}.job-title{font-size:20px;font-weight:900;margin:7px 0}.job-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}.accept{background:var(--mint);color:var(--ink);border:0;border-radius:12px;padding:13px;font-weight:900}.decline{background:#f0f3f5;color:#30434b;border:0;border-radius:12px;padding:13px;font-weight:800}.progress-btn{width:100%;background:var(--ink);color:white;border:0;border-radius:12px;padding:14px;font-weight:800;margin-top:9px}.progress-btn:disabled{opacity:.45}.badge{font-size:11px;background:#f1edff;color:#5d45d2;padding:5px 9px;border-radius:20px;font-weight:800}
 .auth-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:20px}.auth-card h2{font-size:16px;margin:0 0 5px}.auth-card p{font-size:12px;color:var(--muted);margin:0 0 12px}.field{width:100%;border:1px solid var(--line);border-radius:11px;padding:13px;margin:5px 0 9px;font:inherit;font-size:14px;background:#fff;color:var(--text)}.auth-actions{display:flex;gap:8px;margin-top:5px}.auth-actions button{flex:1}.secondary{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text);padding:12px;font-weight:800}.auth-message{font-size:12px!important;margin:10px 0 0!important;min-height:18px}.auth-message.error{color:#b42318!important}.auth-message.success{color:#087a57!important}.account-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.account-email{font-size:13px;font-weight:800;overflow-wrap:anywhere}.account-role{font-size:11px;color:var(--muted);margin-top:3px}
+.admin-dashboard{margin:16px 0 4px;padding:15px;background:#f0fbf9;border:1px solid #cceee8;border-radius:16px}.admin-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.admin-heading h2{margin:4px 0;font-size:19px}.admin-heading p{margin:0 0 12px}.admin-kicker{font-size:10px;letter-spacing:1.5px;color:#008b76;font-weight:900}.admin-refresh{white-space:nowrap;padding:10px}.admin-message{font-size:12px;color:#47616a;margin:10px 0}.admin-section{margin-top:15px}.admin-section h3{font-size:14px;margin:0}.admin-item{background:#fff;border:1px solid #dce9e7;border-radius:12px;padding:12px;margin:9px 0}.admin-item-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.admin-item strong{font-size:13px}.admin-meta{font-size:11px;color:#64748b;margin:5px 0;overflow-wrap:anywhere}.admin-tags{font-size:11px;color:#36545b;margin:6px 0}.admin-actions{display:flex;gap:8px;margin-top:10px}.admin-actions button{flex:1;border:0;border-radius:9px;padding:10px;font-weight:800;font-size:12px}.admin-approve{background:#00e5c3;color:#071b24}.admin-reject{background:#fff0f3;color:#a3294c}.admin-actions button:disabled,.admin-refresh:disabled{opacity:.5}.admin-empty{font-size:12px;color:#64748b;background:#fff;border:1px dashed #cbd8dc;border-radius:11px;padding:13px}.admin-footnote{font-size:10px;color:#64748b;margin:14px 0 0}
 @media(min-width:520px){body{padding:20px 0}.app{border-radius:24px;overflow:hidden;box-shadow:0 10px 45px #071b2418}.nav{bottom:20px;border-radius:0 0 24px 24px}}
 </style></head>
 <body><div class="app">
@@ -44,18 +45,15 @@
   <div id="signedInView" class="hidden">
     <div class="account-line"><div><div class="account-email" id="accountEmail">Signed in</div><div class="account-role" id="accountName">Customer account</div></div><button class="secondary" id="logout" type="button">LOG OUT</button></div>
 
-<section id="adminDashboard" hidden>
-  <h2>Mecho Admin Dashboard</h2>
-  <p>Mechanic Applications</p>
-
-  <div id="applicationMessage">
-    Loading applications...
+<section id="adminDashboard" class="admin-dashboard" hidden aria-labelledby="adminTitle">
+  <div class="admin-heading">
+    <div><span class="admin-kicker">MECHO CONTROL</span><h2 id="adminTitle">Admin Dashboard</h2><p class="small">Review mechanic applications and approved demo profiles.</p></div>
+    <button class="secondary admin-refresh" id="refreshAdmin" type="button">↻ Refresh</button>
   </div>
-
-  <div id="applicationList"></div>
-
-  <h3>Verified Mechanics</h3>
-  <div id="verifiedMechanicList"></div>
+  <p id="adminMessage" class="admin-message" role="status" aria-live="polite">Loading admin data…</p>
+  <div class="admin-section"><div class="section-head"><h3>Pending applications</h3><span class="small" id="pendingCount">0 pending</span></div><div id="applicationList"></div></div>
+  <div class="admin-section"><div class="section-head"><h3>Approved mechanics</h3><span class="small" id="verifiedCount">0 approved</span></div><div id="verifiedMechanicList"></div></div>
+  <p class="admin-footnote">Admin actions are checked by Supabase. Use dummy accounts and sample data while testing.</p>
 </section>
     <p class="auth-message success" id="accountMessage">Your account is connected.</p>
   </div>
@@ -138,6 +136,9 @@ async function renderAuth(session) {
   const displayName = profile && profile.full_name ? profile.full_name : (user.user_metadata?.full_name || 'Customer');
   const role = profile && profile.role ? profile.role : 'customer';
   document.getElementById('accountName').textContent = displayName + ' · ' + role;
+  const adminDashboard = document.getElementById('adminDashboard');
+  adminDashboard.hidden = role !== 'admin';
+  if (role === 'admin') loadAdminDashboard();
 }
 
 async function initialiseAuth() {
@@ -239,6 +240,102 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.quer
 document.getElementById('accept').onclick=()=>{document.getElementById('jobActions').classList.add('hidden');document.getElementById('jobProgress').classList.remove('hidden');document.getElementById('jobStatus').textContent='ACCEPTED';step=0;};
 document.getElementById('decline').onclick=()=>{document.getElementById('jobStatus').textContent='NOT AVAILABLE';document.getElementById('jobActions').classList.add('hidden');};
 document.getElementById('nextStep').onclick=()=>{step++;let labels=['MARK AS ARRIVED','MARK JOB COMPLETE','JOB COMPLETED'];document.getElementById('nextStep').textContent=labels[Math.min(step,2)];document.getElementById('jobStatus').textContent=step>=2?'COMPLETED':step===1?'ARRIVED':'ON THE WAY';if(step>=2){document.getElementById('nextStep').disabled=true;}};
+
+
+function escapeAdminText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function formatAdminDate(value) {
+  if (!value) return 'Date unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleDateString();
+}
+
+async function loadAdminDashboard() {
+  if (!supabaseClient) return;
+  const message = document.getElementById('adminMessage');
+  const refresh = document.getElementById('refreshAdmin');
+  message.textContent = 'Loading applications…';
+  refresh.disabled = true;
+  try {
+    const { data: applications, error: appError } = await supabaseClient
+      .from('mechanic_applications')
+      .select('profile_id, skills, vehicle_types, status, created_at, profiles!mechanic_applications_profile_id_fkey(full_name, role)')
+      .eq('status', 'pending')
+      .order('created_at', { ascending: true });
+    if (appError) throw appError;
+
+    const { data: mechanics, error: mechanicsError } = await supabaseClient
+      .from('profiles')
+      .select('id, full_name, created_at')
+      .eq('role', 'mechanic')
+      .order('created_at', { ascending: false });
+    if (mechanicsError) throw mechanicsError;
+
+    document.getElementById('pendingCount').textContent = (applications || []).length + ' pending';
+    document.getElementById('verifiedCount').textContent = (mechanics || []).length + ' approved';
+
+    const applicationList = document.getElementById('applicationList');
+    if (!applications || applications.length === 0) {
+      applicationList.innerHTML = '<div class="admin-empty">No pending applications right now.</div>';
+    } else {
+      applicationList.innerHTML = applications.map(application => {
+        const profile = Array.isArray(application.profiles) ? application.profiles[0] : application.profiles;
+        const name = profile?.full_name || 'Name not provided';
+        const skills = Array.isArray(application.skills) && application.skills.length ? application.skills.join(', ') : 'Not specified';
+        const vehicles = Array.isArray(application.vehicle_types) && application.vehicle_types.length ? application.vehicle_types.join(', ') : 'Not specified';
+        return '<article class="admin-item"><div class="admin-item-head"><strong>' + escapeAdminText(name) + '</strong><span class="status">PENDING</span></div><div class="admin-meta">Submitted ' + escapeAdminText(formatAdminDate(application.created_at)) + '</div><div class="admin-tags"><b>Skills:</b> ' + escapeAdminText(skills) + '</div><div class="admin-tags"><b>Vehicle types:</b> ' + escapeAdminText(vehicles) + '</div><div class="admin-actions"><button class="admin-approve" type="button" data-review="approved" data-profile="' + escapeAdminText(application.profile_id) + '">APPROVE</button><button class="admin-reject" type="button" data-review="rejected" data-profile="' + escapeAdminText(application.profile_id) + '">REJECT</button></div></article>';
+      }).join('');
+    }
+
+    const verifiedList = document.getElementById('verifiedMechanicList');
+    if (!mechanics || mechanics.length === 0) {
+      verifiedList.innerHTML = '<div class="admin-empty">No approved mechanic profiles yet.</div>';
+    } else {
+      verifiedList.innerHTML = mechanics.map(mechanic =>
+        '<article class="admin-item"><div class="admin-item-head"><strong>' + escapeAdminText(mechanic.full_name || 'Name not provided') + '</strong><span class="status">APPROVED</span></div><div class="admin-meta">Profile created ' + escapeAdminText(formatAdminDate(mechanic.created_at)) + '</div></article>'
+      ).join('');
+    }
+    message.textContent = 'Dashboard updated successfully.';
+  } catch (error) {
+    console.error('Admin dashboard:', error);
+    message.textContent = 'Could not load admin data: ' + (error.message || 'Please try again.');
+  } finally {
+    refresh.disabled = false;
+  }
+}
+
+async function reviewMechanicApplication(profileId, decision, button) {
+  const action = decision === 'approved' ? 'approve' : 'reject';
+  if (!window.confirm('Are you sure you want to ' + action + ' this demo application?')) return;
+  button.disabled = true;
+  const message = document.getElementById('adminMessage');
+  message.textContent = 'Saving review decision…';
+  try {
+    const { data, error } = await supabaseClient.rpc('review_mechanic_application', {
+      p_profile_id: profileId,
+      p_decision: decision
+    });
+    if (error) throw error;
+    if (data && data.success === false) throw new Error(data.message || 'The review was not completed.');
+    message.textContent = 'Application ' + decision + ' successfully.';
+    await loadAdminDashboard();
+  } catch (error) {
+    console.error('Application review:', error);
+    message.textContent = 'Review failed: ' + (error.message || 'Please try again.');
+    button.disabled = false;
+  }
+}
+
+document.getElementById('refreshAdmin').addEventListener('click', loadAdminDashboard);
+document.getElementById('applicationList').addEventListener('click', event => {
+  const button = event.target.closest('button[data-review]');
+  if (!button || !supabaseClient) return;
+  reviewMechanicApplication(button.dataset.profile, button.dataset.review, button);
+});
 
 initialiseAuth();
 </script></body></html>
