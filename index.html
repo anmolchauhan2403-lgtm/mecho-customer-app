@@ -74,6 +74,26 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 @media(hover:hover){.choice:hover,.issue:hover{transform:translateY(-2px);box-shadow:var(--shadow)}.primary:hover,.accept:hover,.progress-btn:hover{filter:brightness(1.025)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Dashboard overview cards */
+.overview-block{margin:2px 0 22px}
+.overview-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.overview-title h2{font-size:19px;letter-spacing:-.5px;margin:3px 0 0}
+.overview-kicker{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#008f7a}
+.overview-live{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d8ece8;border-radius:30px;background:#f4fffc;color:#087a68;font-size:9px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.overview-live i{width:7px;height:7px;background:#00b894;border-radius:50%;box-shadow:0 0 0 3px #00b89420}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.metric-card{min-width:0;min-height:125px;padding:13px;border:1px solid #e2eaee;border-radius:16px;background:linear-gradient(145deg,#fff,#f8fbfc);box-shadow:0 6px 20px rgba(7,27,36,.045);display:flex;flex-direction:column;align-items:flex-start}
+.metric-icon{font-size:19px;margin-bottom:8px}
+.metric-label{font-size:9px;line-height:1.3;font-weight:900;letter-spacing:.7px;color:#71828a}
+.metric-card strong{display:block;max-width:100%;margin:5px 0 3px;font-size:clamp(14px,2vw,19px);line-height:1.2;letter-spacing:-.4px;overflow-wrap:anywhere;color:#102b34}
+.metric-card small{font-size:10px;line-height:1.4;color:#71828a}
+.metric-feature{background:linear-gradient(140deg,#eafffb,#fff);border-color:#ccefe8}
+.admin-metrics{margin:13px 0 18px}
+.admin-metrics .metric-card{min-height:112px}
+@media(max-width:390px){.overview-grid{gap:7px}.metric-card{padding:10px;min-height:118px}.metric-label{font-size:8px}.metric-card strong{font-size:13px}.metric-card small{font-size:9px}.overview-live{font-size:8px;padding:6px 8px}}
+@media(min-width:760px){.overview-block{margin-bottom:26px}.overview-title h2{font-size:22px}.metric-card{min-height:145px;padding:17px;border-radius:18px}.metric-icon{font-size:22px}.metric-label{font-size:10px}.metric-card small{font-size:11px}.customer-overview{grid-template-columns:1.25fr 1fr 1fr}}
+
 /* Responsive desktop and tablet layout */
 @media (min-width: 760px) {
   body { padding: 24px 24px 104px; }
@@ -176,11 +196,24 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
     <button class="secondary admin-refresh" id="refreshAdmin" type="button">↻ Refresh</button>
   </div>
   <p id="adminMessage" class="admin-message" role="status" aria-live="polite">Loading admin data…</p>
+  <div class="overview-grid admin-metrics">
+    <article class="metric-card"><span class="metric-icon">⏳</span><span class="metric-label">PENDING REVIEW</span><strong id="adminPendingMetric">—</strong><small>Applications awaiting review</small></article>
+    <article class="metric-card"><span class="metric-icon">✅</span><span class="metric-label">APPROVED PROFILES</span><strong id="adminApprovedMetric">—</strong><small>Approved demo mechanics</small></article>
+    <article class="metric-card"><span class="metric-icon">📊</span><span class="metric-label">DASHBOARD STATUS</span><strong id="adminHealthMetric">Loading</strong><small>Admin data connection</small></article>
+  </div>
   <div class="admin-section"><div class="section-head"><h3>Pending applications</h3><span class="small" id="pendingCount">0 pending</span></div><div id="applicationList"></div></div>
   <div class="admin-section"><div class="section-head"><h3>Approved mechanics</h3><span class="small" id="verifiedCount">0 approved</span></div><div id="verifiedMechanicList"></div></div>
   <p class="admin-footnote">Admin actions are checked by Supabase. Use dummy accounts and sample data while testing.</p>
 </section>
     <p class="auth-message success" id="accountMessage">Your account is connected.</p>
+  </div>
+</section>
+<section class="overview-block" aria-label="Customer demo overview">
+  <div class="overview-title"><div><span class="overview-kicker">YOUR OVERVIEW</span><h2>Demo activity</h2></div><span class="overview-live"><i></i> LOCAL PREVIEW</span></div>
+  <div class="overview-grid customer-overview">
+    <article class="metric-card metric-feature"><span class="metric-icon">🧾</span><span class="metric-label">LATEST ACTIVITY</span><strong id="customerActivityStatus">Ready to explore</strong><small id="customerActivityDetail">Your demo activity will appear here.</small></article>
+    <article class="metric-card"><span class="metric-icon">🚘</span><span class="metric-label">SAMPLE VEHICLE</span><strong id="customerMetricVehicle">Bike</strong><small>Selected vehicle</small></article>
+    <article class="metric-card"><span class="metric-icon">🛠️</span><span class="metric-label">SAMPLE ISSUE</span><strong id="customerMetricIssue">Puncture / flat tyre</strong><small>Selected issue</small></article>
   </div>
 </section>
 <section class="section"><div class="section-head"><h2>1. Choose a sample vehicle</h2><span class="small">Pick one</span></div><div class="grid" id="vehicles"><button class="choice active" data-value="Bike"><span class="emoji">🏍️</span><b>Bike</b></button><button class="choice" data-value="Scooter"><span class="emoji">🛵</span><b>Scooter</b></button><button class="choice" data-value="Car"><span class="emoji">🚗</span><b>Car</b></button></div></section>
@@ -189,7 +222,16 @@ button:focus-visible{outline:3px solid #7b61ff88;outline-offset:2px}
 <button class="primary" id="request">PREVIEW DEMO REQUEST →</button><p class="note">Demo only · No live dispatch, service booking or payment.</p>
 <div class="trust"><div><strong>✨ Simple flow</strong>Choose, review, preview</div><div><strong>🔒 Demo safe</strong>No real mechanic contacted</div></div>
 </main></section>
-<section id="mechanic" class="panel"><header class="mechanic-head"><div class="bar"><div><div class="brand">me<span>cho.</span> <span style="font-size:12px;color:#b6c8ce">PARTNER</span></div></div><span class="online" id="mechanicAvailabilityBadge">● OFFLINE</span></div><h1>Your partner space</h1><p class="sub">Explore the mechanic experience using sample requests.</p></header><main class="main"><section class="mechanic-profile"><div class="section-head"><h2>My mechanic profile</h2><span class="badge" id="mechanicVerifiedBadge">VERIFIED</span></div><div class="availability-row"><div><div class="small">AVAILABILITY</div><div class="availability-state offline" id="mechanicAvailabilityText">● Offline</div></div><button class="availability-toggle offline" id="availabilityToggle" type="button">GO ONLINE</button></div><div class="profile-detail" id="mechanicProfileName">Loading profile…</div><div class="profile-detail" id="mechanicProfileSkills">Skills: Loading…</div><div class="profile-detail" id="mechanicProfileVehicles">Vehicles: Loading…</div><p class="mechanic-feedback" id="mechanicFeedback" role="status" aria-live="polite"></p></section><div class="section-head"><h2>Incoming demo request</h2><span class="badge" id="jobStatus">DEMO REQUEST</span></div><div class="card" id="jobCard"><div class="small">✦ SAMPLE REQUEST · DEMO ONLY</div><div class="job-title" id="jobIssue">Puncture / flat tyre</div><div class="muted" id="jobVehicle">Bike</div><div class="step"><span class="dot">📍</span><div><b>Sample demo area</b><div class="small" id="jobPlace">Location not entered</div></div></div><div class="job-actions" id="jobActions"><button class="accept" id="accept">ACCEPT JOB</button><button class="decline" id="decline">NOT AVAILABLE</button></div><div id="jobProgress" class="hidden"><div class="step"><span class="dot">1</span><div><b>Demo accepted</b><div class="small">The sample request has been accepted.</div></div></div><div class="step"><span class="dot">2</span><div><b>Demo in progress</b><div class="small">Move the sample workflow to its final stage.</div></div></div><button class="progress-btn" id="nextStep">START DEMO</button></div></div><div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
+<section id="mechanic" class="panel"><header class="mechanic-head"><div class="bar"><div><div class="brand">me<span>cho.</span> <span style="font-size:12px;color:#b6c8ce">PARTNER</span></div></div><span class="online" id="mechanicAvailabilityBadge">● OFFLINE</span></div><h1>Your partner space</h1><p class="sub">Explore the mechanic experience using sample requests.</p></header><main class="main"><section class="mechanic-profile"><div class="section-head"><h2>My mechanic profile</h2><span class="badge" id="mechanicVerifiedBadge">VERIFIED</span></div><div class="availability-row"><div><div class="small">AVAILABILITY</div><div class="availability-state offline" id="mechanicAvailabilityText">● Offline</div></div><button class="availability-toggle offline" id="availabilityToggle" type="button">GO ONLINE</button></div><div class="profile-detail" id="mechanicProfileName">Loading profile…</div><div class="profile-detail" id="mechanicProfileSkills">Skills: Loading…</div><div class="profile-detail" id="mechanicProfileVehicles">Vehicles: Loading…</div><p class="mechanic-feedback" id="mechanicFeedback" role="status" aria-live="polite"></p></section>
+<section class="overview-block mechanic-overview" aria-label="Mechanic demo overview">
+  <div class="overview-title"><div><span class="overview-kicker">PARTNER SNAPSHOT</span><h2>Demo performance</h2></div><span class="overview-live"><i></i> SAMPLE DATA</span></div>
+  <div class="overview-grid">
+    <article class="metric-card"><span class="metric-icon">🟢</span><span class="metric-label">AVAILABILITY</span><strong id="mechanicMetricAvailability">Offline</strong><small>Demo profile status</small></article>
+    <article class="metric-card"><span class="metric-icon">📋</span><span class="metric-label">CURRENT REQUEST</span><strong id="mechanicMetricStatus">New sample</strong><small>Current demo workflow</small></article>
+    <article class="metric-card"><span class="metric-icon">🏁</span><span class="metric-label">COMPLETED DEMOS</span><strong id="mechanicMetricCompleted">0</strong><small>This browser session</small></article>
+  </div>
+</section>
+<div class="section-head"><h2>Incoming demo request</h2><span class="badge" id="jobStatus">DEMO REQUEST</span></div><div class="card" id="jobCard"><div class="small">✦ SAMPLE REQUEST · DEMO ONLY</div><div class="job-title" id="jobIssue">Puncture / flat tyre</div><div class="muted" id="jobVehicle">Bike</div><div class="step"><span class="dot">📍</span><div><b>Sample demo area</b><div class="small" id="jobPlace">Location not entered</div></div></div><div class="job-actions" id="jobActions"><button class="accept" id="accept">ACCEPT JOB</button><button class="decline" id="decline">NOT AVAILABLE</button></div><div id="jobProgress" class="hidden"><div class="step"><span class="dot">1</span><div><b>Demo accepted</b><div class="small">The sample request has been accepted.</div></div></div><div class="step"><span class="dot">2</span><div><b>Demo in progress</b><div class="small">Move the sample workflow to its final stage.</div></div></div><button class="progress-btn" id="nextStep">START DEMO</button></div></div><div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
 <nav class="nav"><button class="active" data-tab="customer"><strong>⌂</strong>Customer</button><button data-tab="mechanic"><strong>🛠</strong>Mechanic</button></nav>
 </div>
 <div class="modal" id="modal"><div class="sheet"><span class="status">DEMO ONLY</span><h2>Review your request</h2><p>Check these details before confirming.</p><div class="step"><span class="dot">🚘</span><div><b id="reviewVehicle">Bike</b><div class="small">Vehicle</div></div></div><div class="step"><span class="dot">🛠</span><div><b id="reviewIssue">Puncture / flat tyre</b><div class="small">Problem</div></div></div><div class="step"><span class="dot">📍</span><div><b id="reviewPlace">Location not entered</b><div class="small">Pickup location</div></div></div><p>This is a design preview. No mechanic will be contacted and no real booking or payment will be made.</p><button class="primary" id="confirm">CONFIRM DEMO REQUEST</button><button class="ghost" id="close">Go back and edit</button></div></div>
@@ -389,10 +431,28 @@ document.getElementById('logout').addEventListener('click', async () => {
 
 function choose(container,selector,variable){document.querySelectorAll(container+' '+selector).forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll(container+' '+selector).forEach(x=>x.classList.remove('active'));b.classList.add('active');if(variable==='vehicle')vehicle=b.dataset.value;else issue=b.dataset.value;}));}
 choose('#vehicles','.choice','vehicle');choose('#issues','.issue','issue');
+function updateCustomerOverview(status, detail) {
+  document.getElementById('customerMetricVehicle').textContent = vehicle;
+  document.getElementById('customerMetricIssue').textContent = issue;
+  if (status) document.getElementById('customerActivityStatus').textContent = status;
+  if (detail) document.getElementById('customerActivityDetail').textContent = detail;
+}
+document.querySelectorAll('#vehicles .choice,#issues .issue').forEach(button => {
+  button.addEventListener('click', () => updateCustomerOverview());
+});
+function updateMechanicOverview() {
+  const availability = document.getElementById('mechanicAvailabilityText').textContent.includes('Online') ? 'Online' : 'Offline';
+  const status = document.getElementById('jobStatus').textContent;
+  document.getElementById('mechanicMetricAvailability').textContent = availability;
+  document.getElementById('mechanicMetricStatus').textContent = status === 'DEMO REQUEST' ? 'New sample' : status;
+  document.getElementById('mechanicMetricCompleted').textContent = status === 'COMPLETED' ? '1' : '0';
+}
+updateCustomerOverview();
+updateMechanicOverview();
 const place=()=>document.getElementById('place').value.trim()||'Location not entered';
-document.getElementById('request').onclick=()=>{document.getElementById('reviewVehicle').textContent=vehicle;document.getElementById('reviewIssue').textContent=issue;document.getElementById('reviewPlace').textContent=place();document.getElementById('modal').classList.add('show')};
+document.getElementById('request').onclick=()=>{updateCustomerOverview('Preview ready','Review your fictional sample request.');document.getElementById('reviewVehicle').textContent=vehicle;document.getElementById('reviewIssue').textContent=issue;document.getElementById('reviewPlace').textContent=place();document.getElementById('modal').classList.add('show')};
 document.getElementById('close').onclick=()=>document.getElementById('modal').classList.remove('show');
-document.getElementById('confirm').onclick=()=>{document.getElementById('modal').classList.remove('show');document.getElementById('jobVehicle').textContent=vehicle;document.getElementById('jobIssue').textContent=issue;document.getElementById('jobPlace').textContent=place();document.getElementById('jobStatus').textContent='DEMO REQUEST';document.getElementById('jobActions').classList.remove('hidden');document.getElementById('jobProgress').classList.add('hidden');document.getElementById('nextStep').disabled=false;document.getElementById('nextStep').textContent='START DEMO';step=0;const online=document.getElementById('mechanicAvailabilityText').textContent==='● Online';setMechanicAvailability(online);document.querySelector('[data-tab="mechanic"]').click();document.getElementById('mechanicFeedback').textContent='A new sample request is ready to test.';alert('Demo request created on this device only. No real mechanic has been contacted.');};
+document.getElementById('confirm').onclick=()=>{updateCustomerOverview('Demo created','Sample activity only · saved in this browser session.');document.getElementById('modal').classList.remove('show');document.getElementById('jobVehicle').textContent=vehicle;document.getElementById('jobIssue').textContent=issue;document.getElementById('jobPlace').textContent=place();document.getElementById('jobStatus').textContent='DEMO REQUEST';document.getElementById('jobActions').classList.remove('hidden');document.getElementById('jobProgress').classList.add('hidden');document.getElementById('nextStep').disabled=false;document.getElementById('nextStep').textContent='START DEMO';step=0;const online=document.getElementById('mechanicAvailabilityText').textContent==='● Online';setMechanicAvailability(online);document.querySelector('[data-tab="mechanic"]').click();document.getElementById('mechanicFeedback').textContent='A new sample request is ready to test.';alert('Demo request created on this device only. No real mechanic has been contacted.');};
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   if (b.hidden) return;
   const requestedTab = b.dataset.tab;
@@ -401,9 +461,9 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===requestedTab));
 });
-document.getElementById('accept').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before accepting this demo request.';return;}document.getElementById('jobActions').classList.add('hidden');document.getElementById('jobProgress').classList.remove('hidden');document.getElementById('jobStatus').textContent='ACCEPTED';step=0;};
-document.getElementById('decline').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before responding to this demo request.';return;}document.getElementById('jobStatus').textContent='NOT AVAILABLE';document.getElementById('jobActions').classList.add('hidden');};
-document.getElementById('nextStep').onclick=()=>{if(currentUserRole!=='mechanic'||(document.getElementById('jobStatus').textContent!=='ACCEPTED'&&document.getElementById('jobStatus').textContent!=='IN PROGRESS'))return;step++;if(step===1){document.getElementById('jobStatus').textContent='IN PROGRESS';document.getElementById('nextStep').textContent='COMPLETE DEMO';}else{step=2;document.getElementById('jobStatus').textContent='COMPLETED';document.getElementById('nextStep').textContent='DEMO COMPLETED';document.getElementById('nextStep').disabled=true;}};
+document.getElementById('accept').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before accepting this demo request.';return;}document.getElementById('jobActions').classList.add('hidden');document.getElementById('jobProgress').classList.remove('hidden');document.getElementById('jobStatus').textContent='ACCEPTED';step=0;updateMechanicOverview();};
+document.getElementById('decline').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before responding to this demo request.';return;}document.getElementById('jobStatus').textContent='NOT AVAILABLE';document.getElementById('jobActions').classList.add('hidden');updateMechanicOverview();};
+document.getElementById('nextStep').onclick=()=>{if(currentUserRole!=='mechanic'||(document.getElementById('jobStatus').textContent!=='ACCEPTED'&&document.getElementById('jobStatus').textContent!=='IN PROGRESS'))return;step++;if(step===1){document.getElementById('jobStatus').textContent='IN PROGRESS';document.getElementById('nextStep').textContent='COMPLETE DEMO';updateMechanicOverview();}else{step=2;document.getElementById('jobStatus').textContent='COMPLETED';document.getElementById('nextStep').textContent='DEMO COMPLETED';updateMechanicOverview();document.getElementById('nextStep').disabled=true;}};
 
 
 function escapeAdminText(value) {
@@ -441,6 +501,9 @@ async function loadAdminDashboard() {
 
     document.getElementById('pendingCount').textContent = (applications || []).length + ' pending';
     document.getElementById('verifiedCount').textContent = (mechanics || []).length + ' approved';
+    document.getElementById('adminPendingMetric').textContent = String((applications || []).length);
+    document.getElementById('adminApprovedMetric').textContent = String((mechanics || []).length);
+    document.getElementById('adminHealthMetric').textContent = 'Connected';
 
     const applicationList = document.getElementById('applicationList');
     if (!applications || applications.length === 0) {
@@ -467,6 +530,7 @@ async function loadAdminDashboard() {
   } catch (error) {
     console.error('Admin dashboard:', error);
     message.textContent = 'Could not load admin data: ' + (error.message || 'Please try again.');
+    document.getElementById('adminHealthMetric').textContent = 'Unavailable';
   } finally {
     refresh.disabled = false;
   }
@@ -538,6 +602,7 @@ function setMechanicAvailability(isAvailable) {
   toggle.textContent = isAvailable ? 'GO OFFLINE' : 'GO ONLINE';
   toggle.classList.toggle('offline', !isAvailable);
   badge.textContent = isAvailable ? '● ONLINE' : '● OFFLINE';
+  updateMechanicOverview();
   const pendingDemoRequest = document.getElementById('jobStatus').textContent === 'DEMO REQUEST';
   document.getElementById('accept').disabled = !isAvailable || !pendingDemoRequest;
   document.getElementById('decline').disabled = !isAvailable || !pendingDemoRequest;
