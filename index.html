@@ -318,6 +318,29 @@ body{line-height:1.5}
  .toolkit-category-grid{grid-template-columns:1fr;gap:9px}
  .toolkit-category .studio-card>p{min-height:0}
 }
+
+#mechoFeatureStudio{display:none!important}
+.ai-query-panel{position:fixed;z-index:12;right:max(16px,calc((100vw - 520px)/2 + 12px));bottom:88px;width:min(440px,calc(100vw - 24px));max-height:min(690px,calc(100dvh - 120px));display:none;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #dce9ed;border-radius:22px;box-shadow:0 20px 65px rgba(7,27,36,.24)}
+.ai-query-panel.open{display:flex}
+.ai-query-header{display:flex;align-items:center;gap:11px;padding:16px;background:linear-gradient(135deg,#071b24,#155b60);color:#fff}
+.ai-query-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;background:#00e5c322;border:1px solid #00e5c366;border-radius:14px;font-size:22px}
+.ai-query-kicker{font-size:9px;letter-spacing:1.5px;color:#7cf5df;font-weight:900}
+.ai-query-header h2{font-size:17px;margin:3px 0}
+.ai-query-header p{font-size:11px;color:#d1e1e4;margin:0}
+.ai-query-close{margin-left:auto;align-self:flex-start;border:0;background:#ffffff18;color:#fff;border-radius:10px;width:34px;height:34px;font-size:17px}
+.ai-query-notice{padding:8px 13px;background:#effbf8;color:#087b69;font-size:10px;font-weight:700;border-bottom:1px solid #e2efec}
+.ai-query-messages{padding:14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;min-height:140px;max-height:34vh;background:#f7fafb}
+.ai-message{max-width:91%;padding:11px 12px;border-radius:14px;font-size:12px;line-height:1.55;overflow-wrap:anywhere;white-space:pre-wrap}
+.ai-message.bot{align-self:flex-start;background:#fff;border:1px solid #e3ecef;color:#29434c;border-top-left-radius:5px}
+.ai-message.user{align-self:flex-end;background:#dffaf4;color:#064f46;border:1px solid #c3eee5;border-top-right-radius:5px}
+.ai-query-quick{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px 12px;border-top:1px solid #edf1f3}
+.ai-query-quick button{border:1px solid #dce9ed;background:#fff;border-radius:11px;padding:9px 8px;text-align:left;font-size:10px;font-weight:800;color:#29434c}
+.ai-query-compose{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e8eef0;background:#fff}
+.ai-query-compose input{flex:1;min-width:0;border:1px solid #dce7eb;border-radius:12px;padding:12px;font:inherit;font-size:13px;outline:none}
+.ai-query-compose input:focus{border-color:#00b99c;box-shadow:0 0 0 3px #00e5c326}
+.ai-query-compose button{width:44px;border:0;border-radius:12px;background:#00e5c3;color:#071b24;font-size:19px;font-weight:900}
+@media(max-width:520px){.ai-query-panel{right:10px;bottom:82px;width:calc(100vw - 20px);max-height:calc(100dvh - 105px)}.ai-query-messages{max-height:32vh}}
+
 </style></head>
 <body><div class="app">
 <section id="customer" class="panel active">
@@ -474,7 +497,14 @@ body{line-height:1.5}
  <article class="studio-card"><h4>Revenue analytics</h4><p>Illustrative numbers only; no actual earnings.</p><div class="studio-output">Sample jobs: 8 · Sample gross: ₹2,450 · Payments: none</div></article>
 </div></section>
 <div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
-<nav class="nav" aria-label="Main navigation"><button class="view-switch active" id="repairDashboardTab" data-tab="customer" type="button"><strong>🔧</strong>Repair Request</button><button class="view-switch" id="aiToolkitTab" type="button"><strong>✨</strong>AI Mecho Toolkit</button><button data-tab="mechanic" type="button"><strong>🛠</strong>Mechanic</button></nav>
+<nav class="nav" aria-label="Main navigation"><button class="view-switch active" id="repairDashboardTab" data-tab="customer" type="button"><strong>🔧</strong>Repair Request</button><button class="view-switch" id="aiQueryBotTab" type="button" aria-controls="aiQueryPanel" aria-expanded="false"><strong>🤖</strong>AI Query Bot</button><button data-tab="mechanic" type="button"><strong>🛠</strong>Mechanic</button></nav>
+<section id="aiQueryPanel" class="ai-query-panel" role="dialog" aria-modal="false" aria-labelledby="aiQueryTitle" aria-hidden="true">
+ <div class="ai-query-header"><div class="ai-query-avatar">🤖</div><div><span class="ai-query-kicker">MECHO ASSISTANT</span><h2 id="aiQueryTitle">How can I help?</h2><p>Ask about a repair request or any Mecho feature.</p></div><button type="button" class="ai-query-close" id="aiQueryClose" aria-label="Close assistant">✕</button></div>
+ <div class="ai-query-notice">Guided demo assistant · No real bookings or mechanic contact.</div>
+ <div class="ai-query-messages" id="aiQueryMessages" aria-live="polite"><div class="ai-message bot">Hi! I can guide you through raising a repair request, understanding estimates, adding photos, or using Mecho. What would you like to do?</div></div>
+ <div class="ai-query-quick"><button type="button" data-ai-intent="repair">🔧 Raise a repair request</button><button type="button" data-ai-intent="estimate">💰 Understand repair estimate</button><button type="button" data-ai-intent="photos">📷 Add issue photos</button><button type="button" data-ai-intent="help">❓ Other help</button></div>
+ <form class="ai-query-compose" id="aiQueryForm"><input id="aiQueryInput" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Ask Mecho"><button type="submit" aria-label="Send question">➤</button></form>
+</section>
 </div>
 <div class="toast" id="mechoToast" role="status" aria-live="polite"></div>
 <div class="modal" id="roleModal" role="dialog" aria-modal="true" aria-labelledby="roleTitle"><div class="sheet"><span class="status">WELCOME TO MECHO</span><h2 id="roleTitle">How will you use Mecho?</h2><p>Choose the dashboard you want to explore.</p><button class="primary" id="chooseCustomer" type="button">🚗 CONTINUE AS CUSTOMER</button><button class="secondary" id="chooseMechanic" type="button" style="width:100%;margin-top:10px">🛠️ APPLY AS MECHANIC</button><p class="small" id="roleChoiceMessage" role="status" aria-live="polite">Mechanic access requires admin approval. This is a demo application only.</p></div></div>
@@ -546,7 +576,7 @@ function applyRoleDashboard(role, signedIn) {
   const mechanicTab = document.querySelector('[data-tab="mechanic"]');
   const mechanicMode = signedIn && currentUserRole === 'mechanic';
   const repairSwitch = document.getElementById('repairDashboardTab');
-  const toolkitSwitch = document.getElementById('aiToolkitTab');
+  const toolkitSwitch = document.getElementById('aiQueryBotTab');
   if (repairSwitch) repairSwitch.hidden = mechanicMode;
   if (toolkitSwitch) toolkitSwitch.hidden = mechanicMode;
 
@@ -937,18 +967,69 @@ renderDemoHistory();renderDemoActivity();
 
 /* Customer bottom switcher: Repair Request dashboard / AI Mecho Toolkit. */
 const repairDashboardTab=document.getElementById('repairDashboardTab');
-const aiToolkitTab=document.getElementById('aiToolkitTab');
-function setCustomerView(view){
- const toolkit=view==='toolkit';
- document.body.classList.toggle('toolkit-mode',toolkit);
- repairDashboardTab.classList.toggle('active',!toolkit);
- aiToolkitTab.classList.toggle('active',toolkit);
- repairDashboardTab.setAttribute('aria-pressed',String(!toolkit));
- aiToolkitTab.setAttribute('aria-pressed',String(toolkit));
- window.scrollTo({top:0,behavior:'smooth'});
+const aiQueryBotTab=document.getElementById('aiQueryBotTab');
+const aiQueryPanel=document.getElementById('aiQueryPanel');
+function openAiQueryBot(){
+ aiQueryPanel.classList.add('open');
+ aiQueryPanel.setAttribute('aria-hidden','false');
+ aiQueryBotTab.classList.add('active');
+ aiQueryBotTab.setAttribute('aria-expanded','true');
+ repairDashboardTab.classList.remove('active');
+ document.getElementById('aiQueryInput').focus();
 }
-repairDashboardTab.addEventListener('click',()=>setCustomerView('repair'));
-aiToolkitTab.addEventListener('click',()=>setCustomerView('toolkit'));
+function closeAiQueryBot(){
+ aiQueryPanel.classList.remove('open');
+ aiQueryPanel.setAttribute('aria-hidden','true');
+ aiQueryBotTab.classList.remove('active');
+ aiQueryBotTab.setAttribute('aria-expanded','false');
+ repairDashboardTab.classList.add('active');
+}
+repairDashboardTab.addEventListener('click',()=>{
+ closeAiQueryBot();
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+aiQueryBotTab.addEventListener('click',openAiQueryBot);
+
+document.getElementById('aiQueryClose').addEventListener('click',closeAiQueryBot);
+const aiQueryMessages=document.getElementById('aiQueryMessages');
+function addAiMessage(message,who){
+ const item=document.createElement('div');
+ item.className='ai-message '+(who==='user'?'user':'bot');
+ item.textContent=message;
+ aiQueryMessages.appendChild(item);
+ aiQueryMessages.scrollTop=aiQueryMessages.scrollHeight;
+}
+function handleAiQuery(raw){
+ const q=raw.toLowerCase();
+ if(/repair|request|mechanic|breakdown|puncture|flat tyre|service/.test(q)){
+  addAiMessage('Sure! To prepare a repair request: select vehicle category, company, model and fuel; choose the issue; describe the problem and optionally add photos; then review the estimate and preview the demo request. I will open the form now.','bot');
+  closeAiQueryBot();
+  document.getElementById('customer').classList.add('active');
+  document.getElementById('mechanic').classList.remove('active');
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='repairDashboardTab'));
+  document.getElementById('vehicleCategory').scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>document.getElementById('vehicleCategory').focus(),350);
+  return;
+ }
+ if(/estimate|price|cost|charge|rate/.test(q)){addAiMessage('The estimate is an indicative range based on your selected vehicle category and issue. Choose both on the Repair Request screen to review it. The final cost can change after inspection.','bot');return;}
+ if(/photo|image|picture|upload/.test(q)){addAiMessage('Open Repair Request and find “Describe the issue & add photos”. You can select up to 3 images. In this demo, images stay on your device and are not uploaded.','bot');return;}
+ if(/track|status|progress|history/.test(q)){addAiMessage('You can explore sample request history and repair progress on the Repair Request screen. This demo has no live tracking.','bot');return;}
+ if(/account|login|sign.?in|password/.test(q)){addAiMessage('Use the account area on the Repair Request screen to sign in or create a customer account.','bot');return;}
+ addAiMessage('I can help with repair requests, vehicle selection, estimates, adding photos, request history and account questions. Tell me what you are trying to do.','bot');
+}
+document.getElementById('aiQueryForm').addEventListener('submit',event=>{
+ event.preventDefault();
+ const input=document.getElementById('aiQueryInput');
+ const value=input.value.trim();
+ if(!value)return;
+ addAiMessage(value,'user');input.value='';handleAiQuery(value);
+});
+document.querySelectorAll('[data-ai-intent]').forEach(button=>button.addEventListener('click',()=>{
+ const prompts={repair:'Help me raise a repair request',estimate:'How do repair estimates work?',photos:'How do I add issue photos?',help:'What else can you help me with?'};
+ const prompt=prompts[button.dataset.aiIntent];
+ addAiMessage(prompt,'user');handleAiQuery(prompt);
+}));
+
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   if (b.hidden || !b.dataset.tab) return;
