@@ -1016,7 +1016,7 @@ async function sendAiQuery(raw){
  try{
   if(!supabaseClient)throw new Error('Please sign in to your Mecho account before using the AI assistant.');
   const {data,error}=await supabaseClient.functions.invoke('mecho-ai-assistant',{
-   body:{messages:aiConversation.slice(-12)}
+   body:{messages:aiConversation.slice(-4)}
   });
   if(error)throw error;
   if(!data||!data.answer)throw new Error(data?.error||'Mecho AI could not respond. Please try again.');
