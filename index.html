@@ -638,6 +638,23 @@ body:has(#loginScreen.active) #aiQueryPanel{
  .login-footer{width:100%;flex-wrap:wrap;gap:10px;font-size:9px}
  .app{width:100%;margin:0;border-radius:0}
 }
+
+/* Separate URL states for the public auth page and signed-in dashboard. */
+.settings-panel{display:none;position:fixed;inset:0;z-index:100;align-items:flex-end;justify-content:center;padding:18px;background:rgba(3,4,12,.72);backdrop-filter:blur(12px)}
+.settings-panel.open{display:flex}
+.settings-card{width:min(100%,520px);padding:26px;border:1px solid #49405f;border-radius:26px;background:linear-gradient(145deg,#17192d,#0c0e1c);color:#f4f3ff;box-shadow:0 28px 90px #0009}
+.settings-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.settings-kicker{color:#d6ff3f;font-size:10px;font-weight:800;letter-spacing:2px}
+.settings-head h2{margin:8px 0;color:#fff}
+.settings-head p,.settings-note{color:#a1a2b8;font-size:13px}
+.settings-close{width:38px;height:38px;border:1px solid #42445e;border-radius:12px;background:#202238;color:#fff}
+.settings-account{display:grid;gap:6px;margin:22px 0;padding:16px;border:1px solid #34364f;border-radius:16px;background:#0d1020}
+.settings-account span,.settings-account small{color:#a1a2b8;font-size:12px}
+.settings-account strong{overflow-wrap:anywhere;color:#f4f3ff}
+.settings-logout{width:100%;min-height:48px;border:0;border-radius:13px;background:linear-gradient(110deg,#ff4fa3,#a855f7);color:white;font-weight:800;letter-spacing:.7px}
+.settings-note{margin:12px 0 0}
+@media(min-width:761px){.settings-panel{align-items:center}.settings-card{padding:32px}}
+@media(max-width:760px){.nav #settingsTab{flex:1}.settings-panel{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.settings-card{border-radius:24px}}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
@@ -785,7 +802,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
  <article class="studio-card"><h4>Revenue analytics</h4><p>Illustrative numbers only; no actual earnings.</p><div class="studio-output">Sample jobs: 8 · Sample gross: ₹2,450 · Payments: none</div></article>
 </div></section>
 <div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
-<nav class="nav" aria-label="Main navigation"><button class="view-switch active" id="repairDashboardTab" data-tab="customer" type="button"><strong>🔧</strong>Repair Request</button><button class="view-switch" id="aiQueryBotTab" type="button" aria-controls="aiQueryPanel" aria-expanded="false"><strong>🤖</strong>AI Query Bot</button><button data-tab="mechanic" type="button"><strong>🛠</strong>Mechanic</button></nav>
+<nav class="nav" id="dashboardNav" aria-label="Main navigation"><button class="view-switch active" id="repairDashboardTab" data-tab="customer" type="button"><strong>🔧</strong>Repair Request</button><button class="view-switch" id="aiQueryBotTab" type="button" aria-controls="aiQueryPanel" aria-expanded="false"><strong>🤖</strong>AI Query Bot</button><button data-tab="mechanic" type="button"><strong>🛠</strong>Mechanic</button><button class="view-switch" id="settingsTab" type="button" aria-controls="settingsPanel" aria-expanded="false"><strong>⚙️</strong>Settings</button></nav><section id="settingsPanel" class="settings-panel" aria-hidden="true"><div class="settings-card"><div class="settings-head"><div><span class="settings-kicker">MECHO ACCOUNT</span><h2>Settings</h2><p>Manage your demo account session.</p></div><button type="button" class="settings-close" id="settingsClose" aria-label="Close settings">✕</button></div><div class="settings-account"><span>Signed in as</span><strong id="settingsAccountName">Your account</strong><small id="settingsAccountEmail"></small></div><button type="button" class="settings-logout" id="settingsLogout">LOG OUT</button><p class="settings-note">Logging out returns you to the separate Mecho sign-in page.</p></div></section>
 <section id="aiQueryPanel" class="ai-query-panel" role="dialog" aria-modal="false" aria-labelledby="aiQueryTitle" aria-hidden="true">
  <div class="ai-query-header"><div class="ai-query-avatar">🤖</div><div><span class="ai-query-kicker">MECHO ASSISTANT</span><h2 id="aiQueryTitle">How can I help?</h2><p>Ask about a repair request or any Mecho feature.</p></div><button type="button" class="ai-query-close" id="aiQueryClose" aria-label="Close assistant">✕</button></div>
  <div class="ai-query-notice">Gemini AI assistant · General guidance only; no confirmed diagnosis or real bookings.</div>
@@ -878,8 +895,16 @@ function applyRoleDashboard(role, signedIn) {
   mechanicTab.classList.toggle('active', mechanicMode);
 }
 
+function setMechoPage(page, replace = true) {
+  const url = new URL(window.location.href);
+  url.searchParams.set('page', page);
+  if (replace) history.replaceState({ mechoPage: page }, '', url);
+  else history.pushState({ mechoPage: page }, '', url);
+}
+
 async function renderAuth(session) {
   const signedIn = Boolean(session && session.user);
+  setMechoPage(signedIn ? 'dashboard' : 'login');
   document.getElementById('loginScreen').classList.toggle('active', !signedIn);
   document.getElementById('customer').classList.toggle('active', signedIn && currentUserRole !== 'mechanic');
   document.getElementById('mechanic').classList.toggle('active', signedIn && currentUserRole === 'mechanic');
@@ -896,6 +921,8 @@ async function renderAuth(session) {
   }
   const user = session.user;
   document.getElementById('accountEmail').textContent = user.email || 'Signed in';
+  document.getElementById('settingsAccountEmail').textContent = user.email || '';
+  document.getElementById('settingsAccountName').textContent = user.user_metadata?.full_name || 'Mecho account';
   document.getElementById('helloText').textContent = 'Welcome to Mecho!';
   const profile = await loadProfile(user);
   const displayName = profile && profile.full_name ? profile.full_name : (user.user_metadata?.full_name || 'Customer');
@@ -1016,6 +1043,13 @@ async function signOutMecho(button) {
 }
 document.getElementById('logout').addEventListener('click', event => signOutMecho(event.currentTarget));
 document.getElementById('mechanicLogout').addEventListener('click', event => signOutMecho(event.currentTarget));
+const settingsPanel = document.getElementById('settingsPanel');
+const settingsTab = document.getElementById('settingsTab');
+function closeMechoSettings(){settingsPanel.classList.remove('open');settingsPanel.setAttribute('aria-hidden','true');settingsTab.setAttribute('aria-expanded','false');settingsTab.classList.remove('active');}
+settingsTab.addEventListener('click',()=>{settingsPanel.classList.add('open');settingsPanel.setAttribute('aria-hidden','false');settingsTab.setAttribute('aria-expanded','true');settingsTab.classList.add('active');});
+document.getElementById('settingsClose').addEventListener('click',closeMechoSettings);
+settingsPanel.addEventListener('click',event=>{if(event.target===settingsPanel)closeMechoSettings();});
+document.getElementById('settingsLogout').addEventListener('click',event=>{closeMechoSettings();signOutMecho(event.currentTarget);});
 
 async function finishRoleChoice(requestMechanic) {
   const customerButton = document.getElementById('chooseCustomer');
