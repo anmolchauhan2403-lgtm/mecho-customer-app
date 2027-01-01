@@ -1607,9 +1607,16 @@ async function sendAiQuery(raw){
   typing.textContent=data.answer;
   aiConversation.push({role:'assistant',content:data.answer});
  }catch(error){
-  const message=error?.message||'Mecho AI is temporarily unavailable. Please try again.';
+  let message=error?.message||'Mecho AI is temporarily unavailable. Please try again.';
+  // Supabase wraps non-2xx function responses; read the JSON body for the useful server message.
+  try{
+   if(error?.context&&typeof error.context.json==='function'){
+    const details=await error.context.clone().json();
+    if(details?.error)message=details.error;
+   }
+  }catch(_){}
   typing.textContent=message.includes('FunctionsHttpError')||message.includes('Failed to send')
-   ?'I could not connect to Mecho AI. Please check that you are signed in and try again.'
+   ?'I could not connect to Mecho AI. Please check your connection and try again.'
    :message;
  }finally{
   aiQuerySend.disabled=false;
