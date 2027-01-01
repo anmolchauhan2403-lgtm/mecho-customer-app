@@ -724,6 +724,28 @@ body:has(#loginScreen.active) #aiQueryPanel{
 .pf-card .pf-visual .pf-art-label{position:absolute;z-index:2;left:12px;bottom:11px;padding:7px 9px;background:#080b1bd9;border:1px solid #c7ff3880;color:#c7ff38;font-size:8px;letter-spacing:1.2px;font-weight:950}
 @media(max-width:760px){.pf-card .pf-visual{height:190px}}
 @media(prefers-reduced-motion:reduce){.pf-card .pf-visual img{transition:none}}
+
+/* Keep the dashboard dock fully inside the viewport on phones and desktop. */
+#dashboardNav.nav{
+ position:fixed!important;left:50%!important;right:auto!important;
+ bottom:max(12px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;
+ width:min(620px,calc(100vw - 24px))!important;
+ max-width:calc(100vw - 24px)!important;min-width:0!important;
+ box-sizing:border-box!important;display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:clamp(2px,1.5vw,10px)!important;
+ padding:8px clamp(5px,2vw,14px)!important;margin:0!important;overflow:hidden!important;
+}
+#dashboardNav.nav button{
+ min-width:0!important;max-width:100%!important;width:100%!important;flex:none!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:3px!important;padding:7px 2px!important;margin:0!important;white-space:normal!important;
+ overflow-wrap:anywhere!important;text-align:center!important;line-height:1.15!important;
+ font-size:clamp(9px,2.5vw,12px)!important;
+}
+#dashboardNav.nav button strong{display:block!important;font-size:clamp(17px,4.5vw,22px)!important;line-height:1.1!important}
+@media(min-width:760px){#dashboardNav.nav{width:min(620px,calc(100vw - 48px))!important;max-width:620px!important}}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
