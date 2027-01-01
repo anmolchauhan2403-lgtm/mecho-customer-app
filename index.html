@@ -414,13 +414,59 @@ body{background:radial-gradient(ellipse at 8% 0%,#e7dcff 0,transparent 34%),radi
  .choice,.issue,.primary,.nav button,.ai-query-quick button{transition:all .18s ease}
 }
 
+
+/* Separate EQUA-inspired authentication experience */
+.login-screen{display:none;position:fixed;inset:0;z-index:20;overflow:auto;background:#172cff;padding:clamp(14px,4vw,56px);color:#f7f6f1}
+.login-screen.active{display:flex;align-items:center;justify-content:center}
+.login-shell{position:relative;width:min(1320px,100%);min-height:min(780px,calc(100vh - 40px));padding:clamp(22px,4vw,56px);background:#050505;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 30px 90px #0003}
+.login-shell:before{content:"";position:absolute;width:min(58vw,650px);aspect-ratio:1;border:1px solid #ffffff28;border-radius:50%;right:-10%;top:15%;background:repeating-radial-gradient(circle,transparent 0 44px,#ffffff0c 45px 46px);pointer-events:none}
+.login-shell:after{content:"";position:absolute;width:440px;height:440px;border:1px solid #ffffff20;border-radius:50%;right:12%;bottom:-55%;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06;pointer-events:none}
+.login-brandbar,.login-layout,.login-footer{position:relative;z-index:1}
+.login-brandbar{display:flex;justify-content:space-between;align-items:center}
+.login-brand{font-size:25px;font-weight:900;letter-spacing:-1.5px}.login-brand span{display:inline-block;color:#172cff;font-size:16px;margin-left:10px}
+.login-brand-caption{font-size:8px;letter-spacing:2.4px;color:#8d8d8d;font-weight:800}
+.login-demo-pill{font-size:10px;letter-spacing:1.4px;color:#aaa;border:1px solid #333;padding:9px 13px;border-radius:3px}
+.login-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.8fr);gap:clamp(30px,7vw,110px);align-items:center;padding:55px 0}
+.login-copy{max-width:600px}
+.login-eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:2.2px;color:#929292;font-weight:800}
+.login-eyebrow i{width:18px;height:7px;background:#172cff;display:inline-block}
+.login-copy h1{font-size:clamp(48px,6.5vw,82px);line-height:.96;letter-spacing:-4px;margin:24px 0 18px;font-weight:850}
+.login-copy h1 span{color:#f5f3ed}
+.login-copy p{max-width:430px;color:#929292;font-size:14px;line-height:1.8}
+.login-proof{display:flex;gap:24px;margin-top:55px;color:#626262;font-size:9px;letter-spacing:1.7px}
+.login-form-wrap{width:100%;max-width:440px;justify-self:end;padding:26px;background:#0b0b0b;border:1px solid #292929;border-radius:8px;box-shadow:0 18px 55px #0008}
+.login-form-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;font-size:10px;letter-spacing:1.8px;color:#e8e6df;font-weight:800}
+.login-secure{font-size:8px;color:#777;letter-spacing:1px}
+.login-form-wrap .auth-card{margin:0;padding:0;background:transparent;border:0;box-shadow:none;color:#f4f2ec}
+.login-form-wrap .auth-card h2{font-size:27px;letter-spacing:-.8px;margin:0 0 8px;color:#f5f3ed}
+.login-form-wrap .auth-card p{color:#929292;font-size:12px;line-height:1.6}
+.login-form-wrap .field{background:#101010;border:1px solid #343434;border-radius:4px;color:#f5f3ed;padding:15px;margin:7px 0 11px}
+.login-form-wrap .field::placeholder{color:#737373}
+.login-form-wrap .field:focus{outline:1px solid #172cff;border-color:#172cff}
+.login-form-wrap .auth-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.login-form-wrap .primary{background:#f2f0e9;color:#090909;border-radius:4px;box-shadow:none;font-size:11px;letter-spacing:.7px;padding:15px 10px}
+.login-form-wrap .secondary{background:transparent;color:#eee;border:1px solid #383838;border-radius:4px;font-size:10px;padding:13px 8px}
+.login-form-wrap .auth-message{min-height:20px;margin-top:13px!important}
+.login-foot{margin-top:25px;padding-top:16px;border-top:1px solid #242424;color:#777;font-size:10px;line-height:1.6}
+.login-footer{display:flex;justify-content:space-between;gap:15px;color:#555;font-size:8px;letter-spacing:1.6px}
+.account-card{margin:0 0 18px}
+@media(max-width:760px){
+ .login-screen{padding:0;background:#172cff}
+ .login-shell{min-height:100vh;border-radius:0;padding:25px 21px 22px}
+ .login-shell:before{width:90vw;right:-45%;top:20%}
+ .login-layout{grid-template-columns:1fr;gap:25px;padding:42px 0 30px}
+ .login-copy h1{font-size:clamp(44px,13vw,66px);letter-spacing:-2.8px;margin:17px 0 12px}
+ .login-copy p{font-size:12px;max-width:360px}
+ .login-proof{margin-top:22px;gap:15px}
+ .login-form-wrap{justify-self:stretch;max-width:none;padding:22px}
+ .login-form-wrap .auth-card h2{font-size:23px}
+ .login-footer{font-size:7px}
+}
+@media(max-width:370px){.login-form-wrap{padding:17px}.login-form-wrap .auth-actions{grid-template-columns:1fr}.login-proof{gap:10px;font-size:8px}}
+
 </style></head>
 <body><div class="app">
-<section id="customer" class="panel active">
-<header class="top"><div class="bar"><div><div class="brand">me<span>cho.</span></div><div class="tag">MOVE. FIX. GO.</div></div><div class="pill">✨ DEMO PREVIEW</div></div><div class="hello" id="helloText">Good day! Need a hand?</div><h1>Meet your new<br><em>roadside companion.</em></h1><p class="sub">Explore the Mecho experience with a safe, interactive demo.</p></header>
-<main class="main">
-<section class="auth-card" id="authCard">
-  <div id="signedOutView">
+<section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
     <h2 id="authTitle">Your Mecho account</h2>
     <p id="authIntro">Sign in or create an account to get started.</p>
     <form id="authForm">
@@ -430,11 +476,10 @@ body{background:radial-gradient(ellipse at 8% 0%,#e7dcff 0,transparent 34%),radi
       <div class="auth-actions"><button class="primary" id="authSubmit" type="submit">SIGN IN</button><button class="secondary" id="modeToggle" type="button">CREATE ACCOUNT</button></div>
     </form>
     <p class="auth-message" id="authMessage" aria-live="polite"></p>
-  </div>
-  <div id="signedInView" class="hidden">
-    <div class="account-line"><div><div class="account-email" id="accountEmail">Signed in</div><div class="account-role" id="accountName">Customer account</div></div><button class="secondary" id="logout" type="button">LOG OUT</button></div>
-
-<section id="adminDashboard" class="admin-dashboard" hidden aria-labelledby="adminTitle">
+  </div><div class="login-foot">By continuing, you agree to use this prototype for demonstration only.</div></div></div><footer class="login-footer"><span>MECHO · MOVE. FIX. GO.</span><span>BUILT FOR THE ROAD AHEAD</span></footer></div></section><section id="customer" class="panel active">
+<header class="top"><div class="bar"><div><div class="brand">me<span>cho.</span></div><div class="tag">MOVE. FIX. GO.</div></div><div class="pill">✨ DEMO PREVIEW</div></div><div class="hello" id="helloText">Good day! Need a hand?</div><h1>Meet your new<br><em>roadside companion.</em></h1><p class="sub">Explore the Mecho experience with a safe, interactive demo.</p></header>
+<main class="main">
+<section class="auth-card account-card" id="accountCard"><div class="account-line"><div><div class="account-email" id="accountEmail">Signed in</div><div class="account-role" id="accountName">Customer account</div></div><button class="secondary" id="logout" type="button">LOG OUT</button></div><p class="auth-message success" id="accountMessage">Your account is connected.</p></section><section id="adminDashboard" class="admin-dashboard" hidden aria-labelledby="adminTitle">
   <div class="admin-heading">
     <div><span class="admin-kicker">MECHO CONTROL</span><h2 id="adminTitle">Admin Dashboard</h2><p class="small">Review mechanic applications and approved demo profiles.</p></div>
     <button class="secondary admin-refresh" id="refreshAdmin" type="button">↻ Refresh</button>
@@ -452,11 +497,7 @@ body{background:radial-gradient(ellipse at 8% 0%,#e7dcff 0,transparent 34%),radi
 <div class="admin-section"><div class="section-head"><h3>Recent demo activity</h3><span class="small">This browser only</span></div><div id="adminActivityLog"><div class="admin-empty">No activity recorded yet.</div></div></div>
 <div class="admin-section"><h3>System health · demo preview</h3><div class="admin-analytics-grid"><div class="admin-stat"><strong>Operational</strong><span>STATIC UI STATUS</span></div><div class="admin-stat"><strong>Local</strong><span>FEATURE DATA STORAGE</span></div><div class="admin-stat"><strong>Off</strong><span>LIVE DISPATCH & PAYMENTS</span></div></div><p class="admin-footnote">This is not live monitoring. No customer directory or private cross-account data is shown.</p></div>
 <p class="admin-footnote">Admin actions are checked by Supabase. Use dummy accounts and sample data while testing.</p>
-</section>
-    <p class="auth-message success" id="accountMessage">Your account is connected.</p>
-  </div>
-</section>
-<section class="overview-block" aria-label="Customer demo overview">
+</section><section class="overview-block" aria-label="Customer demo overview">
   <div class="overview-title"><div><span class="overview-kicker">YOUR OVERVIEW</span><h2>Demo activity</h2></div><span class="overview-live"><i></i> LOCAL PREVIEW</span></div>
   <div class="overview-grid customer-overview">
     <article class="metric-card metric-feature"><span class="metric-icon">🧾</span><span class="metric-label">LATEST ACTIVITY</span><strong id="customerActivityStatus">Ready to explore</strong><small id="customerActivityDetail">Your demo activity will appear here.</small></article>
@@ -665,10 +706,16 @@ function applyRoleDashboard(role, signedIn) {
 
 async function renderAuth(session) {
   const signedIn = Boolean(session && session.user);
-  document.getElementById('signedOutView').classList.toggle('hidden', signedIn);
-  document.getElementById('signedInView').classList.toggle('hidden', !signedIn);
+  document.getElementById('loginScreen').classList.toggle('active', !signedIn);
+  document.getElementById('customer').classList.toggle('active', signedIn && currentUserRole !== 'mechanic');
+  document.getElementById('mechanic').classList.toggle('active', signedIn && currentUserRole === 'mechanic');
+  document.getElementById('accountCard').classList.toggle('hidden', !signedIn);
   if (!signedIn) {
     applyRoleDashboard('customer', false);
+    document.getElementById('loginScreen').classList.add('active');
+    document.getElementById('customer').classList.remove('active');
+    document.getElementById('mechanic').classList.remove('active');
+    document.getElementById('accountCard').classList.add('hidden');
     document.getElementById('adminDashboard').hidden = true;
     document.getElementById('helloText').textContent = 'Good day! Need a hand?';
     return;
@@ -691,8 +738,11 @@ async function renderAuth(session) {
     if (adminCheckError) console.warn('Admin role check:', adminCheckError.message);
   }
 
+  document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('accountName').textContent = displayName + ' · ' + role;
   applyRoleDashboard(role, true);
+  document.getElementById('customer').classList.toggle('active', role !== 'mechanic');
+  document.getElementById('mechanic').classList.toggle('active', role === 'mechanic');
   const adminDashboard = document.getElementById('adminDashboard');
   adminDashboard.hidden = role !== 'admin';
   if (role === 'admin') await loadAdminDashboard();
