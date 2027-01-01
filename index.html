@@ -746,6 +746,23 @@ body:has(#loginScreen.active) #aiQueryPanel{
 }
 #dashboardNav.nav button strong{display:block!important;font-size:clamp(17px,4.5vw,22px)!important;line-height:1.1!important}
 @media(min-width:760px){#dashboardNav.nav{width:min(620px,calc(100vw - 48px))!important;max-width:620px!important}}
+
+/* Improve Customer FAQ contrast on Mecho's dark dashboard theme. */
+#customer .faq-panel,
+#customer .faq-panel.customer-extra{
+ background:linear-gradient(145deg,#17182d 0%,#101426 100%)!important;
+ border:1px solid rgba(199,255,56,.24)!important;
+ color:#f7f8ff!important;
+ box-shadow:0 14px 34px rgba(0,0,0,.22)!important;
+}
+#customer .faq-panel .extra-heading h2,
+#customer .faq-panel h2{color:#f8f9ff!important}
+#customer .faq-panel .overview-kicker{color:#c7ff38!important}
+#customer .faq-panel details{border-top-color:rgba(210,220,255,.16)!important}
+#customer .faq-panel summary{color:#f4f5ff!important}
+#customer .faq-panel summary::marker{color:#c7ff38!important}
+#customer .faq-panel details p{color:#c4c9dc!important}
+#customer .faq-panel details[open] summary{color:#c7ff38!important}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
