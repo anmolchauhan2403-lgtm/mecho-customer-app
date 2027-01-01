@@ -549,6 +549,68 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opa
 }
 @media(prefers-reduced-motion:reduce){.choice,.issue,.service-card,.how-card{transition:none!important}}
 
+
+/* MECHO RESPONSIVE PASS — phones, tablets, laptops and wide screens */
+*,*::before,*::after{box-sizing:border-box}
+html{width:100%;min-width:320px;min-height:100%;overflow-x:hidden;scroll-padding-top:18px}
+body{width:100%;min-width:320px;min-height:100svh;margin:0;overflow-x:hidden}
+img,svg,video,canvas{max-width:100%;height:auto}
+button,input,select,textarea{font:inherit;max-width:100%}
+button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.app{width:min(100%,1120px);min-height:100svh;margin-inline:auto;overflow:hidden}
+.main{width:100%;min-width:0}
+.top,.mechanic-head,.main,.section,.card,.auth-card,.feature-panel,.admin-dashboard{min-width:0;max-width:100%}
+.top,.mechanic-head{overflow:hidden}
+.top h1,.section h2,.overview-title h2,.login-copy h1{overflow-wrap:anywhere}
+.field,select,textarea{width:100%;min-width:0}
+.nav{max-width:calc(100% - 24px)}
+.nav button{min-width:0;white-space:normal}
+.login-screen{min-height:100svh;min-height:100dvh;width:100%;padding:clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:center}
+.login-shell{width:min(100%,1120px);min-width:0;margin:auto}
+.login-form-wrap{min-width:0;max-width:100%}
+.login-form-wrap input,.login-form-wrap button{min-height:46px}
+@media(max-width:760px){
+ .app{width:100%;min-height:100svh;border-radius:0}
+ .main{padding-left:clamp(14px,4vw,24px);padding-right:clamp(14px,4vw,24px);padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+ .top,.mechanic-head{border-radius:0 0 24px 24px}
+ .nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;max-width:none;z-index:50;display:flex;justify-content:space-around;gap:4px;padding:7px;border-radius:18px}
+ .nav button{flex:1;padding:10px 5px;font-size:clamp(10px,2.8vw,12px)}
+ .nav button strong{display:block;line-height:1.2}
+ .login-screen{padding:22px 16px calc(22px + env(safe-area-inset-bottom))}
+ .login-shell{display:flex;flex-direction:column;gap:24px}
+ .login-copy,.login-form-wrap{width:100%;max-width:560px;margin-inline:auto}
+ .login-copy h1{font-size:clamp(2.25rem,10vw,4.2rem);line-height:.98}
+ .login-form-wrap{padding:clamp(20px,5vw,30px);border-radius:24px}
+ .card,.auth-card,.service-card,.how-card,.feature-card,.overview-card{border-radius:18px}
+}
+@media(max-width:420px){
+ .main{padding-left:13px;padding-right:13px}
+ .login-screen{padding-left:13px;padding-right:13px}
+ .login-form-wrap{padding:19px;border-radius:20px}
+ .nav{left:8px;right:8px;gap:2px;padding:6px}
+ .nav button{padding:9px 3px}
+}
+@media(min-width:761px){
+ .app{width:min(100%,1120px);min-height:100vh;margin:24px auto;border-radius:28px}
+ .main{padding-left:clamp(24px,4vw,56px);padding-right:clamp(24px,4vw,56px);padding-bottom:48px}
+ .nav{position:sticky;bottom:18px;z-index:40;width:max-content;max-width:calc(100% - 40px);margin:24px auto}
+ .login-shell{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);align-items:center;gap:clamp(32px,6vw,84px)}
+ .login-copy,.login-form-wrap{width:100%;min-width:0}
+}
+@media(min-width:1200px){
+ .app{width:min(100% - 48px,1120px)}
+ .login-shell{width:min(100%,1120px)}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+ .login-screen{align-items:flex-start;padding-top:18px;padding-bottom:18px}
+ .login-shell{gap:16px}
+ .login-copy h1{font-size:clamp(2rem,6vw,3rem)}
+ .login-form-wrap{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
