@@ -713,6 +713,9 @@ body:has(#loginScreen.active) #aiQueryPanel{
 #loginScreen.active .login-form-wrap{width:min(100%,560px)!important;max-width:560px!important;margin:0 auto!important}
 #loginScreen.active .login-shell{min-height:0!important}
 @media(max-width:760px){#loginScreen.active .login-shell{width:100%!important}#loginScreen.active .login-layout{padding:28px 0!important}}
+
+/* Hidden must win over the nav's explicit flex display on public pages. */
+#dashboardNav[hidden]{display:none!important}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
