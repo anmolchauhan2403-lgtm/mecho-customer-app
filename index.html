@@ -341,6 +341,79 @@ body{line-height:1.5}
 .ai-query-compose button{width:44px;border:0;border-radius:12px;background:#00e5c3;color:#071b24;font-size:19px;font-weight:900}
 @media(max-width:520px){.ai-query-panel{right:10px;bottom:82px;width:calc(100vw - 20px);max-height:calc(100dvh - 105px)}.ai-query-messages{max-height:32vh}}
 
+
+/* GEN-Z VISUAL REFRESH — bold contrast, playful accents, clean hierarchy */
+:root{
+ --mint:#c7ff38;--ink:#101026;--purple:#8b5cf6;--paper:#f7f6ff;
+ --slate:#292747;--muted:#77758d;--line:#e9e6f2;--card:#fff;
+ --bg:#f7f6ff;--text:#17152d;--pink:#ff4fa3;
+}
+body{background:radial-gradient(ellipse at 8% 0%,#e7dcff 0,transparent 34%),radial-gradient(ellipse at 95% 12%,#e1ffb7 0,transparent 28%),#f7f6ff;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{background:transparent}
+.top,.mechanic-head{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(135deg,#17142e 0%,#29204d 58%,#40256a 100%);border-radius:0 0 30px 30px;padding:22px 20px 26px}
+.top:after,.mechanic-head:after{content:"";position:absolute;z-index:-1;width:190px;height:190px;border-radius:50%;right:-65px;top:-82px;background:radial-gradient(circle,#c7ff3855,transparent 68%);border:1px solid #c7ff3828}
+.brand{font-size:27px;letter-spacing:-1.5px}.brand span{color:var(--mint)}
+.tag{color:#c6bddf;letter-spacing:2.4px}
+.pill{background:#ffffff12;border-color:#ffffff28;color:#e7e0ff}
+.hello{color:#d2cbe8}.top h1{font-size:clamp(29px,6vw,39px);letter-spacing:-1.5px;line-height:1.06;font-weight:950}.top h1 em{color:var(--mint)}
+.sub{color:#d0cbe0;max-width:440px}
+.main{padding:20px}
+.section{margin-bottom:24px}.section-head{margin-bottom:13px}
+.section h2,.overview-title h2{font-size:19px;letter-spacing:-.55px;font-weight:900}
+.card,.auth-card,.mechanic-profile,.toolkit-category{border:1px solid #e9e4f4;border-radius:21px;box-shadow:0 10px 28px #21143d0b}
+.choice,.issue{border:1.5px solid #e8e3f1;border-radius:18px;box-shadow:0 5px 15px #21143d08;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.choice:active,.issue:active{transform:scale(.975)}
+.choice.active,.issue.active{border-color:#8b5cf6;background:#f1ebff;box-shadow:0 0 0 3px #8b5cf622}
+.choice.active b,.issue.active b{color:#5d35ba}
+.primary{background:var(--mint);color:#17152d;border-radius:16px;font-weight:950;box-shadow:0 7px 0 #8fb91d,0 12px 22px #8fb91d26;letter-spacing:.1px}
+.primary:active{transform:translateY(2px);box-shadow:0 4px 0 #8fb91d}
+.secondary,.ghost{border-radius:14px}
+.field,.location{border-radius:15px}
+.field:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf61c}
+.status{background:#efffd0;color:#486b00}
+.nav{background:#17142e;border:1px solid #ffffff16;border-radius:23px 23px 0 0;box-shadow:0 -12px 35px #1a14301b}
+.nav button{color:#aaa5c4}.nav button.active{color:var(--mint)}
+.nav .view-switch.active{background:#c7ff3820;color:var(--mint)}
+.trust div{background:#eeebf8;color:#514b6c;border:1px solid #e4def1;border-radius:15px}
+.trust strong{color:#211b3a}
+.admin-dashboard{background:linear-gradient(145deg,#f3edff,#f6ffdf);border-color:#e2d7ff;border-radius:21px}
+.admin-item{border-radius:15px;border-color:#e8e3f1}
+.admin-approve{background:var(--mint);color:#17152d}
+.mechanic-head h1{font-size:29px;letter-spacing:-1px}
+.job-title{letter-spacing:-.5px}
+.accept{background:var(--mint);color:#17152d;border-radius:14px}
+.decline{border-radius:14px}
+.progress-btn{background:#211b3a;border-radius:14px}
+.modal{backdrop-filter:blur(8px)}.sheet{border-radius:25px 25px 18px 18px}
+.badge{background:#f0eaff;color:#6941c6}
+.ai-query-panel{background:#17142e;border:1px solid #ffffff20;border-radius:26px;box-shadow:0 24px 80px #100d25a6}
+.ai-query-header{background:linear-gradient(135deg,#21183d,#38245d);padding:17px}
+.ai-query-avatar{background:#c7ff3820;border:1px solid #c7ff3866;border-radius:16px}
+.ai-query-kicker{color:var(--mint)}
+.ai-query-header p{color:#d8d0eb}
+.ai-query-close{background:#ffffff18;border:1px solid #ffffff20}
+.ai-query-notice{background:#efffd8;color:#4d6900;border:0}
+.ai-query-messages{background:#f5f2fc}
+.ai-message{font-size:13px;border-radius:17px;padding:12px 14px}
+.ai-message.bot{background:#fff;border-color:#e9e3f4;color:#292342;border-top-left-radius:5px}
+.ai-message.user{background:#e9dcff;border-color:#d9c5ff;color:#422477;border-top-right-radius:5px}
+.ai-query-quick{background:#fff;border-color:#eee8f6}
+.ai-query-quick button{background:#f8f5ff;border-color:#e8e0f4;color:#382b57;border-radius:13px}
+.ai-query-quick button:active{background:#eee5ff}
+.ai-query-compose{background:#fff;border-color:#eee8f6}
+.ai-query-compose input{border-radius:15px;background:#faf9ff;border-color:#e7e0f1}
+.ai-query-compose input:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.ai-query-compose button{background:var(--mint);color:#17152d;border-radius:14px}
+@media(min-width:760px){
+ .app{border:1px solid #e8e2f1;border-radius:30px;overflow:hidden;box-shadow:0 24px 80px #21143d12}
+ .top,.mechanic-head{border-radius:0 0 34px 34px;padding:30px 36px 34px}
+ .main{padding:30px 38px 45px}
+ .nav{border-radius:22px 22px 0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .choice,.issue,.primary,.nav button,.ai-query-quick button{transition:all .18s ease}
+}
+
 </style></head>
 <body><div class="app">
 <section id="customer" class="panel active">
