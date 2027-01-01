@@ -655,6 +655,9 @@ body:has(#loginScreen.active) #aiQueryPanel{
 .settings-note{margin:12px 0 0}
 @media(min-width:761px){.settings-panel{align-items:center}.settings-card{padding:32px}}
 @media(max-width:760px){.nav #settingsTab{flex:1}.settings-panel{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.settings-card{border-radius:24px}}
+
+/* Logout is available from the bottom Settings destination only. */
+#logout,#mechanicLogout{display:none!important}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
