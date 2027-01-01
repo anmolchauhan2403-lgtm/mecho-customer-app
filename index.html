@@ -1007,30 +1007,6 @@ body:has(#loginScreen.active) #aiQueryPanel{
 
 <!-- Supabase JS v2 client library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0">
-/* Keep demo action logging attached after every dashboard handler is assigned. */
-const mechoBaseAcceptHandler=document.getElementById('accept').onclick;
-document.getElementById('accept').onclick=()=>{
-  mechoBaseAcceptHandler?.();
-  if(document.getElementById('jobStatus').textContent==='ACCEPTED'){
-    if(customerPreciseLocation)document.getElementById('jobPlace').textContent='Customer precise shared GPS: '+customerPreciseLocation.lat.toFixed(5)+', '+customerPreciseLocation.lon.toFixed(5)+' (accuracy ±'+Math.round(customerPreciseLocation.accuracy)+' m)';
-    else document.getElementById('jobPlace').textContent='No precise GPS shared. '+place();
-    logDemoActivity('Mechanic accepted a sample job');showToast('Sample job accepted.');
-  }
-};
-const mechoBaseDeclineHandler=document.getElementById('decline').onclick;
-document.getElementById('decline').onclick=()=>{
-  mechoBaseDeclineHandler?.();
-  if(document.getElementById('jobStatus').textContent==='NOT AVAILABLE'){
-    logDemoActivity('Mechanic declined a sample job: '+(document.getElementById('mechanicDecisionNote').value.trim()||'No reason added'));
-    showToast('Sample job marked unavailable.');
-  }
-};
-const mechoBaseNextHandler=document.getElementById('nextStep').onclick;
-document.getElementById('nextStep').onclick=()=>{
-  const before=document.getElementById('jobStatus').textContent;
-  mechoBaseNextHandler?.();
-  if(before!=='COMPLETED'&&document.getElementById('jobStatus').textContent==='COMPLETED')logDemoActivity('Mechanic completed a sample job');
-};
 
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
@@ -1901,5 +1877,30 @@ document.getElementById('pfSend')?.addEventListener('click',()=>{const n=documen
 /* Three-stage public intro → authentication → signed-in dashboard navigation */
 document.getElementById('discoverMoreButton')?.addEventListener('click',event=>{event.preventDefault();showMechoPublicPage('login',false);window.scrollTo({top:0,behavior:'instant'});});
 window.addEventListener('popstate',()=>{if(!supabaseClient)return;supabaseClient.auth.getSession().then(({data})=>{if(data?.session)renderAuth(data.session);else showMechoPublicPage(new URLSearchParams(location.search).get('page')==='login'?'login':'intro');});});
+
+/* Keep demo action logging attached after every dashboard handler is assigned. */
+const mechoBaseAcceptHandler=document.getElementById('accept').onclick;
+document.getElementById('accept').onclick=()=>{
+  mechoBaseAcceptHandler?.();
+  if(document.getElementById('jobStatus').textContent==='ACCEPTED'){
+    if(customerPreciseLocation)document.getElementById('jobPlace').textContent='Customer precise shared GPS: '+customerPreciseLocation.lat.toFixed(5)+', '+customerPreciseLocation.lon.toFixed(5)+' (accuracy ±'+Math.round(customerPreciseLocation.accuracy)+' m)';
+    else document.getElementById('jobPlace').textContent='No precise GPS shared. '+place();
+    logDemoActivity('Mechanic accepted a sample job');showToast('Sample job accepted.');
+  }
+};
+const mechoBaseDeclineHandler=document.getElementById('decline').onclick;
+document.getElementById('decline').onclick=()=>{
+  mechoBaseDeclineHandler?.();
+  if(document.getElementById('jobStatus').textContent==='NOT AVAILABLE'){
+    logDemoActivity('Mechanic declined a sample job: '+(document.getElementById('mechanicDecisionNote').value.trim()||'No reason added'));
+    showToast('Sample job marked unavailable.');
+  }
+};
+const mechoBaseNextHandler=document.getElementById('nextStep').onclick;
+document.getElementById('nextStep').onclick=()=>{
+  const before=document.getElementById('jobStatus').textContent;
+  mechoBaseNextHandler?.();
+  if(before!=='COMPLETED'&&document.getElementById('jobStatus').textContent==='COMPLETED')logDemoActivity('Mechanic completed a sample job');
+};
 
 </script></body></html>
