@@ -851,7 +851,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
 <div class="card"><b>Demo workflow</b><p class="small">This sample request stays in this browser session. Going online enables the demo Accept and Decline controls. No real customer or mechanic is contacted.</p></div></main></section>
 <section id="companyShowcase" class="company-showcase" hidden>
 <header class="pf-mast"><b>mecho<span>■</span></b><small>ROAD SUPPORT / DIGITAL EXPERIENCE / INDIA</small><a href="#mechoProjects">EXPLORE ↘</a></header>
-<div class="pf-hero"><div><small class="pf-kicker">A NEW WAY TO MOVE</small><h1>Every journey<br>deserves a <em>better pit stop.</em></h1><p>We’re shaping a simpler roadside-support experience — bringing vehicle details, repair guidance and service discovery into one clear place.</p><a class="pf-cta" href="#mechoProjects">DISCOVER MECHO ↗</a></div><div class="pf-art"><span class="pf-sun"></span><div class="pf-road"><i></i><i></i><i></i></div><b>MOVE / FIX / GO</b></div></div>
+<div class="pf-hero"><div><small class="pf-kicker">A NEW WAY TO MOVE</small><h1>Every journey<br>deserves a <em>better pit stop.</em></h1><p>We’re shaping a simpler roadside-support experience — bringing vehicle details, repair guidance and service discovery into one clear place.</p><a class="pf-cta" id="discoverMoreButton" href="?page=login">DISCOVER MORE ↗</a></div><div class="pf-art"><span class="pf-sun"></span><div class="pf-road"><i></i><i></i><i></i></div><b>MOVE / FIX / GO</b></div></div>
 <div class="pf-heading" id="mechoProjects"><div><small class="pf-kicker">01 — THE MECHO EXPERIENCE</small><h2>Made for the <em>road ahead.</em></h2></div><div><button id="pfPrev" aria-label="Previous">←</button><button id="pfNext" aria-label="Next">→</button></div></div>
 <div class="pf-carousel" id="pfCarousel">
 <article class="pf-card pf-lime"><small>CASE STUDY / 01</small><div class="pf-visual"><b>01</b><i>↗</i><span>◉</span></div><h3>Repair requests,<br>reimagined.</h3><p>Vehicle selection, issue details and a clear request preview.</p><a href="#vehicleCategory" data-pf-jump="vehicleCategory">EXPLORE REQUEST ↗</a></article>
@@ -963,24 +963,30 @@ function setMechoPage(page, replace = true) {
   else history.pushState({ mechoPage: page }, '', url);
 }
 
+function showMechoPublicPage(page, replace = true) {
+  const validPage = page === 'login' ? 'login' : 'intro';
+  setMechoPage(validPage, replace);
+  document.getElementById('companyShowcase').hidden = validPage !== 'intro';
+  document.getElementById('loginScreen').classList.toggle('active', validPage === 'login');
+  document.getElementById('customer').classList.remove('active');
+  document.getElementById('mechanic').classList.remove('active');
+  document.getElementById('accountCard').classList.add('hidden');
+  document.getElementById('adminDashboard').hidden = true;
+}
 async function renderAuth(session) {
   const signedIn = Boolean(session && session.user);
-  setMechoPage(signedIn ? 'dashboard' : 'login');
-  document.getElementById('companyShowcase').hidden = !signedIn;
-  document.getElementById('loginScreen').classList.toggle('active', !signedIn);
-  document.getElementById('customer').classList.toggle('active', signedIn && currentUserRole !== 'mechanic');
-  document.getElementById('mechanic').classList.toggle('active', signedIn && currentUserRole === 'mechanic');
-  document.getElementById('accountCard').classList.toggle('hidden', !signedIn);
   if (!signedIn) {
     applyRoleDashboard('customer', false);
-    document.getElementById('loginScreen').classList.add('active');
-    document.getElementById('customer').classList.remove('active');
-    document.getElementById('mechanic').classList.remove('active');
-    document.getElementById('accountCard').classList.add('hidden');
-    document.getElementById('adminDashboard').hidden = true;
+    showMechoPublicPage(new URLSearchParams(location.search).get('page') === 'login' ? 'login' : 'intro');
     document.getElementById('helloText').textContent = 'Good day! Need a hand?';
     return;
   }
+  setMechoPage('dashboard');
+  document.getElementById('companyShowcase').hidden = true;
+  document.getElementById('loginScreen').classList.remove('active');
+  document.getElementById('customer').classList.toggle('active', currentUserRole !== 'mechanic');
+  document.getElementById('mechanic').classList.toggle('active', currentUserRole === 'mechanic');
+  document.getElementById('accountCard').classList.remove('hidden');
   const user = session.user;
   document.getElementById('accountEmail').textContent = user.email || 'Signed in';
   document.getElementById('settingsAccountEmail').textContent = user.email || '';
@@ -1643,5 +1649,10 @@ document.querySelectorAll('[data-pf-jump]').forEach(x=>x.addEventListener('click
 document.getElementById('pfAi')?.addEventListener('click',e=>{e.preventDefault();document.getElementById('aiQueryBotTab')?.click();});
 document.getElementById('pfMechanic')?.addEventListener('click',e=>{e.preventDefault();document.querySelector('#dashboardNav [data-tab="mechanic"]')?.click();});
 document.getElementById('pfSend')?.addEventListener('click',()=>{const n=document.getElementById('pfNote').value.trim();if(!n){document.getElementById('pfNote').focus();return;}document.getElementById('aiQueryInput').value=n;document.getElementById('aiQueryBotTab')?.click();document.getElementById('aiQueryInput')?.focus();});
+
+
+/* Three-stage public intro → authentication → signed-in dashboard navigation */
+document.getElementById('discoverMoreButton')?.addEventListener('click',event=>{event.preventDefault();showMechoPublicPage('login',false);window.scrollTo({top:0,behavior:'instant'});});
+window.addEventListener('popstate',()=>{if(!supabaseClient)return;supabaseClient.auth.getSession().then(({data})=>{if(data?.session)renderAuth(data.session);else showMechoPublicPage(new URLSearchParams(location.search).get('page')==='login'?'login':'intro');});});
 
 </script></body></html>
