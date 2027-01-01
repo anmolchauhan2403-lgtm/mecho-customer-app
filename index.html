@@ -825,7 +825,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
 </section>
 <section class="section"><div class="section-head"><h2>2. Pick a sample issue</h2><span class="small">Choose one</span></div><div class="issues" id="issues"><button class="issue active" data-value="Puncture / flat tyre"><span class="emoji">🛞</span><b>Puncture / flat tyre</b></button><button class="issue" data-value="Vehicle won't start"><span class="emoji">🔑</span><b>Won't start</b></button><button class="issue" data-value="Battery problem"><span class="emoji">🔋</span><b>Battery problem</b></button><button class="issue" data-value="Engine problem"><span class="emoji">⚙️</span><b>Engine problem</b></button><button class="issue" data-value="Brake problem"><span class="emoji">🛑</span><b>Brake problem</b></button><button class="issue" data-value="Other problem"><span class="emoji">➕</span><b>Other problem</b></button></div></section>
 <section class="section estimate-section" aria-live="polite"><div class="estimate-card"><div class="estimate-heading"><span class="estimate-icon">₹</span><div><span class="estimate-eyebrow">INSTANT PRICE PREVIEW</span><h3>Estimated repair cost</h3></div></div><strong class="estimate-price" id="customerEstimate">₹300 – ₹800</strong><p id="estimateDescription">Indicative range for this vehicle and issue.</p><small>Estimate only · Final cost depends on inspection, parts, labour and vehicle condition. No payment is taken in this demo.</small></div></section>
-<section class="section"><div class="section-head"><h2>3. Add a fictional demo area</h2></div><label class="location"><span class="pin">📍</span><input id="place" placeholder="e.g. Sample Sector 62" value=""></label><button type="button" class="secondary" id="autoDetectDemoArea" style="margin-top:9px;width:100%">⌖ AUTO-DETECT DEMO AREA</button><p class="small" id="locationDetectStatus" aria-live="polite" style="margin:7px 2px">Demo only · No real GPS access or location tracking.</p><p class="small" style="margin:7px 2px">The selected demo area is included in the request preview and shown to the mechanic before their decision. No real address is collected.</p></section>
+<section class="section"><div class="section-head"><h2>3. Share approximate location</h2></div><label class="location"><span class="pin">📍</span><input id="place" placeholder="Enter an area or detect approximate location" value=""></label><button type="button" class="secondary" id="autoDetectDemoArea" style="margin-top:9px;width:100%">⌖ DETECT MY APPROXIMATE LOCATION</button><p class="small" id="locationDetectStatus" aria-live="polite" style="margin:7px 2px">Only runs after you tap and approve location permission. No background tracking.</p><p class="small" style="margin:7px 2px">Rounded approximate coordinates are shown to the mechanic before their decision. You can edit or clear this field. Avoid entering a home address.</p></section>
 
 <section class="feature-panel request-media-panel"><div class="extra-heading"><span class="overview-kicker">HELP THE MECHANIC UNDERSTAND</span><h3>Describe the issue & add photos</h3><p class="small">Share what is happening and attach up to 3 sample photos.</p></div><label for="customerNote" class="feature-field">Issue description<textarea id="customerNote" rows="4" maxlength="500" placeholder="Describe the symptoms, unusual sounds, warning lights, or when the problem began..." style="width:100%;box-sizing:border-box;margin-top:7px;border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit;font-size:14px;background:#fff;color:var(--text);resize:vertical;min-height:112px"></textarea></label><p class="small">Optional · Up to 500 characters. This appears in the mechanic’s sample job details. Do not enter personal contact details or a real address.</p><label class="feature-field" style="display:block;margin-top:14px">Add issue photos<input class="field" id="issuePhotos" type="file" accept="image/*" multiple><span class="small">Up to 3 previews · Photos stay on this device and are not uploaded.</span><div class="upload-preview" id="photoPreview"></div></label></section>
 <div hidden aria-hidden="true"><select id="requestUrgency"><option>Normal</option></select><input id="preferredDate" type="date"><input id="preferredTime" type="time"></div>
@@ -1374,11 +1374,19 @@ updateCustomerOverview();
 updateMechanicOverview();
 const place=()=>document.getElementById('place').value.trim()||'Location not entered';
 document.getElementById('autoDetectDemoArea').addEventListener('click',()=>{
- const demoAreas=['Sample Sector 62, Noida','Sample Sector 18, Noida','Sample Knowledge Park, Greater Noida'];
- const selected=demoAreas[0];
- document.getElementById('place').value=selected;
- document.getElementById('locationDetectStatus').textContent='Demo area auto-filled: '+selected+'. This is a sample location, not your device location.';
- document.getElementById('place').dispatchEvent(new Event('input',{bubbles:true}));
+ const status=document.getElementById('locationDetectStatus'), button=document.getElementById('autoDetectDemoArea');
+ if(!navigator.geolocation){status.textContent='GPS is unavailable in this browser. Enter an area manually.';return;}
+ button.disabled=true;status.textContent='Waiting for location permission…';
+ navigator.geolocation.getCurrentPosition(position=>{
+  const lat=(Math.round(position.coords.latitude*100)/100).toFixed(2);
+  const lon=(Math.round(position.coords.longitude*100)/100).toFixed(2);
+  document.getElementById('place').value='Approx. location: '+lat+', '+lon;
+  status.textContent='Approximate location detected. Only rounded coordinates are shared; no background tracking.';
+  document.getElementById('place').dispatchEvent(new Event('input',{bubbles:true}));button.disabled=false;
+ },error=>{
+  status.textContent=error.code===1?'Permission denied. You can enter an area manually.':error.code===3?'Location request timed out. Try again.':'Location unavailable. You can enter an area manually.';
+  button.disabled=false;
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
 });
 const customerNote=()=>document.getElementById('customerNote').value.trim()||'No extra details provided.';
 document.getElementById('request').onclick=()=>{updateCustomerOverview('Preview ready','Review your fictional sample request.');document.getElementById('reviewVehicle').textContent=vehicle;document.getElementById('reviewIssue').textContent=issue;document.getElementById('reviewPlace').textContent=place();document.getElementById('reviewNote').textContent=customerNote();document.getElementById('reviewEstimate').textContent=getRepairEstimate().label;document.getElementById('modal').classList.add('show')};
