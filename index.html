@@ -702,6 +702,17 @@ body:has(#loginScreen.active) #aiQueryPanel{
 .pf-contact{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center;padding:clamp(30px,6vw,64px);background:#171722;color:#f4f1e9}.pf-contact h2{margin:16px 0;font-size:clamp(42px,6vw,68px);line-height:.92;letter-spacing:-4px}.pf-contact h2 em{color:#c7ff38}.pf-contact p{color:#aaa7b4}.pf-postcard{padding:22px;background:#f0eee8;color:#171722;box-shadow:9px 11px 0 #654cf0}.pf-postcard header,.pf-postcard footer{display:flex;align-items:center;justify-content:space-between;gap:12px}.pf-postcard header{padding-bottom:15px;border-bottom:1px solid #ccc;font-size:10px;font-weight:950;letter-spacing:1px}.pf-postcard header b{font-size:25px;color:#654cf0}.pf-postcard label{display:block;margin-top:18px;font-size:9px;font-weight:950;letter-spacing:1px}.pf-postcard textarea{width:100%;min-height:110px;margin:10px 0;padding:12px;border:0;border-bottom:1px solid #c5c1ba;background:transparent;resize:vertical;color:#171722;font:inherit;font-size:13px}.pf-postcard footer{padding-top:12px}.pf-postcard footer small{font-size:8px;font-weight:900;letter-spacing:1px}.pf-postcard button{padding:12px;border:0;background:#c7ff38;font-size:9px;font-weight:950}.pf-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px clamp(16px,4vw,44px);background:#11111a;color:#aaa7b4}.pf-footer>b{color:#f4f1e9;font-size:22px}.pf-footer small{font-size:8px;font-weight:800;letter-spacing:1px}
 @media(max-width:760px){.company-showcase{width:calc(100% - 14px);margin:8px auto 110px;border-radius:17px}.pf-mast{flex-wrap:wrap;padding:14px}.pf-mast small{order:3;width:100%;font-size:8px}.pf-hero{grid-template-columns:1fr;padding:28px 18px;gap:20px}.pf-hero h1{font-size:clamp(43px,12vw,65px);letter-spacing:-3px}.pf-art{height:235px}.pf-heading{padding:30px 15px 17px}.pf-carousel{grid-auto-columns:minmax(245px,82%);padding:0 15px 26px}.pf-about{grid-template-columns:1fr;padding:28px 19px;gap:15px}.pf-monogram{font-size:85px;margin:20px 0}.pf-about h2{font-size:39px;letter-spacing:-2px}.pf-contact{grid-template-columns:1fr;padding:30px 19px;gap:20px}.pf-contact h2{font-size:50px}.pf-footer{flex-wrap:wrap}.pf-footer small:last-child{width:100%}}
 @media(prefers-reduced-motion:no-preference){.pf-card{transition:transform .2s,box-shadow .2s}.pf-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px #24202d18}}
+
+/* Strictly isolate the three page states: never let the intro leak into login. */
+#companyShowcase[hidden],#loginScreen[hidden],#customer[hidden],#mechanic[hidden]{display:none!important}
+#companyShowcase:not([hidden]){display:block!important}
+#loginScreen:not(.active){display:none!important}
+#loginScreen.active{display:flex!important}
+#loginScreen.active .login-copy{display:none!important}
+#loginScreen.active .login-layout{display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;padding:clamp(28px,7vh,76px) 0!important}
+#loginScreen.active .login-form-wrap{width:min(100%,560px)!important;max-width:560px!important;margin:0 auto!important}
+#loginScreen.active .login-shell{min-height:0!important}
+@media(max-width:760px){#loginScreen.active .login-shell{width:100%!important}#loginScreen.active .login-layout{padding:28px 0!important}}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
@@ -1106,7 +1117,9 @@ async function signOutMecho(button) {
     if (mechanicFeedback) mechanicFeedback.textContent = 'Sign out failed: ' + error.message;
   } else {
     setAuthMode('signin');
+    showMechoPublicPage('intro');
     showAuthMessage('You have been signed out.', 'success');
+    window.scrollTo({top:0,behavior:'instant'});
   }
 }
 document.getElementById('logout').addEventListener('click', event => signOutMecho(event.currentTarget));
