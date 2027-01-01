@@ -998,7 +998,33 @@ body:has(#loginScreen.active) #aiQueryPanel{
 <div class="step"><span class="dot">🧮</span><div style="width:100%"><b>Estimated cost breakdown</b><div class="breakdown-row"><span>Inspection</span><b id="reviewInspection">—</b></div><div class="breakdown-row"><span>Labour</span><b id="reviewLabour">—</b></div><div class="breakdown-row"><span>Parts allowance</span><b id="reviewParts">—</b></div><div class="breakdown-row"><span>Total range</span><b id="reviewTotal">—</b></div></div></div><p>This is a design preview. No mechanic will be contacted and no real booking or payment will be made.</p><button class="primary" id="confirm">CONFIRM DEMO REQUEST</button><button class="ghost" id="close">Go back and edit</button></div></div>
 
 <!-- Supabase JS v2 client library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* Keep demo action logging attached after every dashboard handler is assigned. */
+const mechoBaseAcceptHandler=document.getElementById('accept').onclick;
+document.getElementById('accept').onclick=()=>{
+  mechoBaseAcceptHandler?.();
+  if(document.getElementById('jobStatus').textContent==='ACCEPTED'){
+    if(customerPreciseLocation)document.getElementById('jobPlace').textContent='Customer precise shared GPS: '+customerPreciseLocation.lat.toFixed(5)+', '+customerPreciseLocation.lon.toFixed(5)+' (accuracy ±'+Math.round(customerPreciseLocation.accuracy)+' m)';
+    else document.getElementById('jobPlace').textContent='No precise GPS shared. '+place();
+    logDemoActivity('Mechanic accepted a sample job');showToast('Sample job accepted.');
+  }
+};
+const mechoBaseDeclineHandler=document.getElementById('decline').onclick;
+document.getElementById('decline').onclick=()=>{
+  mechoBaseDeclineHandler?.();
+  if(document.getElementById('jobStatus').textContent==='NOT AVAILABLE'){
+    logDemoActivity('Mechanic declined a sample job: '+(document.getElementById('mechanicDecisionNote').value.trim()||'No reason added'));
+    showToast('Sample job marked unavailable.');
+  }
+};
+const mechoBaseNextHandler=document.getElementById('nextStep').onclick;
+document.getElementById('nextStep').onclick=()=>{
+  const before=document.getElementById('jobStatus').textContent;
+  mechoBaseNextHandler?.();
+  if(before!=='COMPLETED'&&document.getElementById('jobStatus').textContent==='COMPLETED')logDemoActivity('Mechanic completed a sample job');
+};
+
+</script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 // Replace ONLY these two placeholders with your Supabase Project URL and Publishable key.
@@ -1168,8 +1194,14 @@ async function initialiseAuth() {
   if (error) showAuthMessage(error.message, 'error');
   await renderAuth(data?.session || null);
 
-  supabaseClient.auth.onAuthStateChange((_event, session) => {
-    // Defer profile lookup so it does not block Supabase's auth callback.
+  supabaseClient.auth.onAuthStateChange((event, session) => {
+    if(event==='SIGNED_OUT'||event==='TOKEN_REFRESH_FAILED'){
+      clearMechoBrowserData();
+      if(!window.__mechoSignedOutRedirect){window.__mechoSignedOutRedirect=true;window.location.replace('/?page=intro');}
+      return;
+    }
+    // Avoid duplicate profile/database loads on routine token refresh.
+    if(event==='TOKEN_REFRESHED') return;
     setTimeout(() => renderAuth(session), 0);
   });
 }
@@ -1227,6 +1259,12 @@ document.getElementById('authForm').addEventListener('submit', async (event) => 
   }
 });
 
+function clearMechoBrowserData(){
+  try { for(let i=localStorage.length-1;i>=0;i--){const key=localStorage.key(i);if(key&&key.startsWith('mecho_'))localStorage.removeItem(key);} } catch(_){}
+  try { for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key&&key.startsWith('mecho_'))sessionStorage.removeItem(key);} } catch(_){}
+  currentPhotoNames=[];currentPhotoUrls.forEach(url=>{try{URL.revokeObjectURL(url)}catch(_){}});currentPhotoUrls=[];
+  customerPreciseLocation=null;
+}
 async function signOutMecho(button) {
   if (!supabaseClient) return;
   button.disabled = true;
@@ -1238,10 +1276,8 @@ async function signOutMecho(button) {
     const mechanicFeedback = document.getElementById('mechanicFeedback');
     if (mechanicFeedback) mechanicFeedback.textContent = 'Sign out failed: ' + error.message;
   } else {
-    setAuthMode('signin');
-    showMechoPublicPage('intro');
-    showAuthMessage('You have been signed out.', 'success');
-    window.scrollTo({top:0,behavior:'instant'});
+    clearMechoBrowserData();
+    window.location.replace('/?page=intro');
   }
 }
 document.getElementById('logout').addEventListener('click', event => signOutMecho(event.currentTarget));
@@ -1473,8 +1509,7 @@ document.getElementById('mechanicFocus').addEventListener('change',updateMechani
 const oldRequestHandler=document.getElementById('request').onclick;
 document.getElementById('request').onclick=()=>{oldRequestHandler();document.getElementById('reviewUrgency').textContent=document.getElementById('requestUrgency').value;document.getElementById('reviewPreferredTime').textContent=preferredTimeLabel();const b=breakdown();document.getElementById('reviewInspection').textContent=b.inspection;document.getElementById('reviewLabour').textContent=b.labour;document.getElementById('reviewParts').textContent=b.parts;document.getElementById('reviewTotal').textContent=b.total};
 const oldConfirmHandler=document.getElementById('confirm').onclick;
-document.getElementById('confirm').onclick=()=>{document.getElementById('jobDifficulty').textContent=({'Puncture / flat tyre':'Easy','Vehicle won\'t start':'Moderate','Battery problem':'Moderate','Engine problem':'Complex','Brake problem':'Moderate','Other problem':'To be assessed'})[issue]||'To be assessed';document.getElementById('jobUrgency').textContent=document.getElementById('requestUrgency').value;document.getElementById('jobPreferredTime').textContent=preferredTimeLabel();document.getElementById('jobPhotoInfo').textContent=currentPhotoNames.length?currentPhotoNames.join(', '):'No photos attached';const jp=document.getElementById('jobPhotoPreview');jp.innerHTML='';currentPhotoUrls.forEach(url=>{const img=document.createElement('img');img.alt='Customer issue photo';img.src=url;jp.appendChild(img)});document.getElementById('mechanicDecisionNote').value='';document.querySelectorAll('.inspection-check').forEach(x=>x.checked=false);document.getElementById('checklistProgress').textContent='0 of 4 checks completed';oldConfirmHandler();const h=demoRead(demoHistoryKey);h.unshift({vehicle,issue,status:'Demo request created',created:new Date().toLocaleString(),estimate:getRepairEstimate().label,urgency:document.getElementById('requestUrgency').value});demoWrite(demoHistoryKey,h.slice(0,20));logDemoActivity('Customer created a sample request for '+issue);renderDemoHistory()};
-const oldAcceptHandler=document.getElementById('accept').onclick;
+document.getElementById('confirm').onclick=()=>{document.getElementById('jobDifficulty').textContent=({'Puncture / flat tyre':'Easy','Vehicle won\'t start':'Moderate','Battery problem':'Moderate','Engine problem':'Complex','Brake problem':'Moderate','Other problem':'To be assessed'})[issue]||'To be assessed';document.getElementById('jobUrgency').textContent=document.getElementById('requestUrgency').value;document.getElementById('jobPreferredTime').textContent=preferredTimeLabel();document.getElementById('jobPhotoInfo').textContent=currentPhotoNames.length?currentPhotoNames.join(', '):'No photos attached';const jp=document.getElementById('jobPhotoPreview');jp.innerHTML='';currentPhotoUrls.forEach(url=>{const img=document.createElement('img');img.alt='Customer issue photo';img.src=url;jp.appendChild(img)});document.getElementById('mechanicRoutePanel').classList.add('hidden');resetMechanicRoute();document.getElementById('mechanicDecisionNote').value='';document.querySelectorAll('.inspection-check').forEach(x=>x.checked=false);document.getElementById('checklistProgress').textContent='0 of 4 checks completed';oldConfirmHandler();const h=demoRead(demoHistoryKey);h.unshift({vehicle,issue,status:'Demo request created',created:new Date().toLocaleString(),estimate:getRepairEstimate().label,urgency:document.getElementById('requestUrgency').value});demoWrite(demoHistoryKey,h.slice(0,20));logDemoActivity('Customer created a sample request for '+issue);renderDemoHistory()};
 
 /* Precise, one-time opt-in GPS routing. Customer coordinates are revealed only after acceptance in this same-device demo. */
 let mechanicRouteMap=null, mechanicRouteLayer=null;
@@ -1521,11 +1556,9 @@ async function buildMechanicRoute(){
  },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
 document.getElementById('buildMechanicRoute').addEventListener('click',buildMechanicRoute);
-document.getElementById('accept').onclick=()=>{oldAcceptHandler();if(document.getElementById('jobStatus').textContent==='ACCEPTED'){if(customerPreciseLocation){document.getElementById('jobPlace').textContent='Customer precise shared GPS: '+customerPreciseLocation.lat.toFixed(5)+', '+customerPreciseLocation.lon.toFixed(5)+' (accuracy ±'+Math.round(customerPreciseLocation.accuracy)+' m)';}else{document.getElementById('jobPlace').textContent='No precise GPS shared. '+place();}logDemoActivity('Mechanic accepted a sample job');showToast('Sample job accepted.')}};
-const oldDeclineHandler=document.getElementById('decline').onclick;
-document.getElementById('decline').onclick=()=>{oldDeclineHandler();if(document.getElementById('jobStatus').textContent==='NOT AVAILABLE'){logDemoActivity('Mechanic declined a sample job: '+(document.getElementById('mechanicDecisionNote').value.trim()||'No reason added'));showToast('Sample job marked unavailable.')}};
-const oldNextHandler=document.getElementById('nextStep').onclick;
-document.getElementById('nextStep').onclick=()=>{const before=document.getElementById('jobStatus').textContent;oldNextHandler();if(before!=='COMPLETED'&&document.getElementById('jobStatus').textContent==='COMPLETED')logDemoActivity('Mechanic completed a sample job')};
+
+
+
 
 /* Mecho roadmap feature studio: local demo interactions only. */
 const studioKey='mecho_studio_v1';
