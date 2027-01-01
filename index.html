@@ -500,10 +500,10 @@ body{line-height:1.5}
 <nav class="nav" aria-label="Main navigation"><button class="view-switch active" id="repairDashboardTab" data-tab="customer" type="button"><strong>🔧</strong>Repair Request</button><button class="view-switch" id="aiQueryBotTab" type="button" aria-controls="aiQueryPanel" aria-expanded="false"><strong>🤖</strong>AI Query Bot</button><button data-tab="mechanic" type="button"><strong>🛠</strong>Mechanic</button></nav>
 <section id="aiQueryPanel" class="ai-query-panel" role="dialog" aria-modal="false" aria-labelledby="aiQueryTitle" aria-hidden="true">
  <div class="ai-query-header"><div class="ai-query-avatar">🤖</div><div><span class="ai-query-kicker">MECHO ASSISTANT</span><h2 id="aiQueryTitle">How can I help?</h2><p>Ask about a repair request or any Mecho feature.</p></div><button type="button" class="ai-query-close" id="aiQueryClose" aria-label="Close assistant">✕</button></div>
- <div class="ai-query-notice">Guided demo assistant · No real bookings or mechanic contact.</div>
+ <div class="ai-query-notice">Gemini AI assistant · General guidance only; no confirmed diagnosis or real bookings.</div>
  <div class="ai-query-messages" id="aiQueryMessages" aria-live="polite"><div class="ai-message bot">Hi! I can guide you through raising a repair request, understanding estimates, adding photos, or using Mecho. What would you like to do?</div></div>
  <div class="ai-query-quick"><button type="button" data-ai-intent="repair">🔧 Raise a repair request</button><button type="button" data-ai-intent="estimate">💰 Understand repair estimate</button><button type="button" data-ai-intent="photos">📷 Add issue photos</button><button type="button" data-ai-intent="help">❓ Other help</button></div>
- <form class="ai-query-compose" id="aiQueryForm"><input id="aiQueryInput" maxlength="300" autocomplete="off" placeholder="Type your question…" aria-label="Ask Mecho"><button type="submit" aria-label="Send question">➤</button></form>
+ <form class="ai-query-compose" id="aiQueryForm"><input id="aiQueryInput" maxlength="1200" autocomplete="off" placeholder="Ask Mecho anything…" aria-label="Ask Mecho"><button type="submit" aria-label="Send question">➤</button></form>
 </section>
 </div>
 <div class="toast" id="mechoToast" role="status" aria-live="polite"></div>
@@ -992,42 +992,60 @@ aiQueryBotTab.addEventListener('click',openAiQueryBot);
 
 document.getElementById('aiQueryClose').addEventListener('click',closeAiQueryBot);
 const aiQueryMessages=document.getElementById('aiQueryMessages');
+const aiQueryForm=document.getElementById('aiQueryForm');
+const aiQueryInput=document.getElementById('aiQueryInput');
+const aiQuerySend=aiQueryForm.querySelector('button[type="submit"]');
+const aiConversation=[];
 function addAiMessage(message,who){
  const item=document.createElement('div');
  item.className='ai-message '+(who==='user'?'user':'bot');
  item.textContent=message;
  aiQueryMessages.appendChild(item);
  aiQueryMessages.scrollTop=aiQueryMessages.scrollHeight;
+ return item;
 }
-function handleAiQuery(raw){
- const q=raw.toLowerCase();
- if(/repair|request|mechanic|breakdown|puncture|flat tyre|service/.test(q)){
-  addAiMessage('Sure! To prepare a repair request: select vehicle category, company, model and fuel; choose the issue; describe the problem and optionally add photos; then review the estimate and preview the demo request. I will open the form now.','bot');
-  closeAiQueryBot();
-  document.getElementById('customer').classList.add('active');
-  document.getElementById('mechanic').classList.remove('active');
-  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.id==='repairDashboardTab'));
-  document.getElementById('vehicleCategory').scrollIntoView({behavior:'smooth',block:'center'});
-  setTimeout(()=>document.getElementById('vehicleCategory').focus(),350);
-  return;
- }
- if(/estimate|price|cost|charge|rate/.test(q)){addAiMessage('The estimate is an indicative range based on your selected vehicle category and issue. Choose both on the Repair Request screen to review it. The final cost can change after inspection.','bot');return;}
- if(/photo|image|picture|upload/.test(q)){addAiMessage('Open Repair Request and find “Describe the issue & add photos”. You can select up to 3 images. In this demo, images stay on your device and are not uploaded.','bot');return;}
- if(/track|status|progress|history/.test(q)){addAiMessage('You can explore sample request history and repair progress on the Repair Request screen. This demo has no live tracking.','bot');return;}
- if(/account|login|sign.?in|password/.test(q)){addAiMessage('Use the account area on the Repair Request screen to sign in or create a customer account.','bot');return;}
- addAiMessage('I can help with repair requests, vehicle selection, estimates, adding photos, request history and account questions. Tell me what you are trying to do.','bot');
-}
-document.getElementById('aiQueryForm').addEventListener('submit',event=>{
- event.preventDefault();
- const input=document.getElementById('aiQueryInput');
- const value=input.value.trim();
+async function sendAiQuery(raw){
+ const value=String(raw||'').trim().slice(0,1200);
  if(!value)return;
- addAiMessage(value,'user');input.value='';handleAiQuery(value);
+ addAiMessage(value,'user');
+ aiConversation.push({role:'user',content:value});
+ aiQueryInput.value='';
+ aiQuerySend.disabled=true;
+ document.querySelectorAll('[data-ai-intent]').forEach(button=>button.disabled=true);
+ const typing=addAiMessage('Mecho AI is thinking…','bot');
+ try{
+  if(!supabaseClient)throw new Error('Please sign in to your Mecho account before using the AI assistant.');
+  const {data,error}=await supabaseClient.functions.invoke('mecho-ai-assistant',{
+   body:{messages:aiConversation.slice(-12)}
+  });
+  if(error)throw error;
+  if(!data||!data.answer)throw new Error(data?.error||'Mecho AI could not respond. Please try again.');
+  typing.textContent=data.answer;
+  aiConversation.push({role:'assistant',content:data.answer});
+ }catch(error){
+  const message=error?.message||'Mecho AI is temporarily unavailable. Please try again.';
+  typing.textContent=message.includes('FunctionsHttpError')||message.includes('Failed to send')
+   ?'I could not connect to Mecho AI. Please check that you are signed in and try again.'
+   :message;
+ }finally{
+  aiQuerySend.disabled=false;
+  document.querySelectorAll('[data-ai-intent]').forEach(button=>button.disabled=false);
+  aiQueryInput.focus();
+  aiQueryMessages.scrollTop=aiQueryMessages.scrollHeight;
+ }
+}
+aiQueryForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ sendAiQuery(aiQueryInput.value);
 });
 document.querySelectorAll('[data-ai-intent]').forEach(button=>button.addEventListener('click',()=>{
- const prompts={repair:'Help me raise a repair request',estimate:'How do repair estimates work?',photos:'How do I add issue photos?',help:'What else can you help me with?'};
- const prompt=prompts[button.dataset.aiIntent];
- addAiMessage(prompt,'user');handleAiQuery(prompt);
+ const prompts={
+  repair:'Guide me step by step to prepare a repair request in Mecho.',
+  estimate:'Explain how Mecho estimates repair costs and what can change the final price.',
+  photos:'How can I add photos and describe my vehicle issue in Mecho?',
+  help:'What can you help me with? Explain your capabilities.'
+ };
+ sendAiQuery(prompts[button.dataset.aiIntent]||'What can you help me with?');
 }));
 
 
