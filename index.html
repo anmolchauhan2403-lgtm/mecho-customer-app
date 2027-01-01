@@ -805,6 +805,20 @@ body:has(#loginScreen.active) #aiQueryPanel{
   .nav { left:0!important; right:0!important; bottom:0!important; transform:none!important; width:100%!important; max-width:none!important; border-radius:16px 16px 0 0!important; padding:8px 7px calc(8px + env(safe-area-inset-bottom))!important; }
   .nav button { min-width:0!important; font-size:10px!important; padding:7px 3px!important; }
 }
+
+/* Contrast repair: mechanic toolkit cards are light surfaces inside the dark dashboard. */
+#mechanic #mechanicTools,#mechanic .feature-panel{color:#f8fafc!important}
+#mechanic #mechanicTools>h3,#mechanic .feature-panel>h3{color:#d8ff55!important;font-weight:850!important;opacity:1!important}
+#mechanic #mechanicTools>p,#mechanic .feature-panel>p{color:#d1d5e5!important;opacity:1!important}
+#mechanic #mechanicTools .studio-card{background:#fff!important;color:#17172b!important;border:1px solid #d8d9e8!important}
+#mechanic #mechanicTools .studio-card h4,#mechanic #mechanicTools .studio-card label,#mechanic #mechanicTools .studio-card strong,#mechanic #mechanicTools .studio-card li{color:#17172b!important;opacity:1!important}
+#mechanic #mechanicTools .studio-card p,#mechanic #mechanicTools .studio-card .studio-list{color:#52546b!important;opacity:1!important}
+#mechanic #mechanicTools .studio-card .studio-output{background:#e8f8f4!important;color:#173c37!important;border:1px solid #b7e6dc!important;opacity:1!important}
+#mechanic #mechanicTools .studio-card input,#mechanic #mechanicTools .studio-card select{background:#17172b!important;color:#fff!important;border:1px solid #4d4d68!important}
+#mechanic #mechanicTools .studio-card input::placeholder{color:#c8c8d8!important}
+#mechanic #mechanicTools .studio-card button{color:#fff!important}
+#mechanic #mechanicTools .studio-chip{color:#352477!important;background:#e9e5ff!important}
+#mechanic .feature-panel .check-row,#mechanic .feature-panel .check-row span{color:#f1f2fa!important}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
