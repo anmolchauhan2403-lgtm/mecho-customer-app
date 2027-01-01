@@ -983,6 +983,11 @@ function showMechoPublicPage(page, replace = true) {
   document.getElementById('mechanic').classList.remove('active');
   document.getElementById('accountCard').classList.add('hidden');
   document.getElementById('adminDashboard').hidden = true;
+  document.getElementById('dashboardNav').hidden = true;
+  document.getElementById('settingsPanel').setAttribute('aria-hidden', 'true');
+  document.getElementById('aiQueryPanel').setAttribute('aria-hidden', 'true');
+  document.getElementById('settingsPanel').classList.remove('open');
+  document.getElementById('aiQueryPanel').classList.remove('open');
 }
 async function renderAuth(session) {
   const signedIn = Boolean(session && session.user);
@@ -993,6 +998,7 @@ async function renderAuth(session) {
     return;
   }
   setMechoPage('dashboard');
+  document.getElementById('dashboardNav').hidden = false;
   document.getElementById('companyShowcase').hidden = true;
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('customer').classList.toggle('active', currentUserRole !== 'mechanic');
