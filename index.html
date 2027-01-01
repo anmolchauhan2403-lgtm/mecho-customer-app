@@ -819,6 +819,8 @@ body:has(#loginScreen.active) #aiQueryPanel{
 #mechanic #mechanicTools .studio-card button{color:#fff!important}
 #mechanic #mechanicTools .studio-chip{color:#352477!important;background:#e9e5ff!important}
 #mechanic .feature-panel .check-row,#mechanic .feature-panel .check-row span{color:#f1f2fa!important}
+
+.request-timing{margin-top:14px}.request-timing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.request-timing-grid .feature-field{display:grid;gap:7px;min-width:0;color:var(--text);font-weight:700}.request-timing-grid .field{width:100%;min-width:0;box-sizing:border-box}@media(max-width:620px){.request-timing-grid{grid-template-columns:1fr}}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
@@ -876,7 +878,13 @@ body:has(#loginScreen.active) #aiQueryPanel{
 <section class="section"><div class="section-head"><h2>3. Share precise location (optional)</h2></div><label class="location"><span class="pin">📍</span><input id="place" placeholder="Enter an area or share precise GPS location" value=""></label><button type="button" class="secondary" id="autoDetectDemoArea" style="margin-top:9px;width:100%">⌖ SHARE MY PRECISE GPS LOCATION</button><p class="small" id="locationDetectStatus" aria-live="polite" style="margin:7px 2px">Only runs after you tap and approve location permission. No background tracking.</p><p class="small" style="margin:7px 2px">Your precise GPS coordinates are shared with the mechanic only after they accept the request. You can clear this field any time. No background tracking.</p></section>
 
 <section class="feature-panel request-media-panel"><div class="extra-heading"><span class="overview-kicker">HELP THE MECHANIC UNDERSTAND</span><h3>Describe the issue & add photos</h3><p class="small">Share what is happening and attach up to 3 sample photos.</p></div><label for="customerNote" class="feature-field">Issue description<textarea id="customerNote" rows="4" maxlength="500" placeholder="Describe the symptoms, unusual sounds, warning lights, or when the problem began..." style="width:100%;box-sizing:border-box;margin-top:7px;border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit;font-size:14px;background:#fff;color:var(--text);resize:vertical;min-height:112px"></textarea></label><p class="small">Optional · Up to 500 characters. This appears in the mechanic’s sample job details. Do not enter personal contact details or a real address.</p><label class="feature-field" style="display:block;margin-top:14px">Add issue photos<input class="field" id="issuePhotos" type="file" accept="image/*" multiple><span class="small">Up to 3 previews · Photos stay on this device and are not uploaded.</span><div class="upload-preview" id="photoPreview"></div></label></section>
-<div hidden aria-hidden="true"><select id="requestUrgency"><option>Normal</option></select><input id="preferredDate" type="date"><input id="preferredTime" type="time"></div>
+<section class="feature-panel request-timing" aria-label="Request timing preferences">
+<h3>🗓️ Request timing</h3><p class="small">Optional preferences for this demo request.</p>
+<div class="request-timing-grid">
+<label class="feature-field">Urgency<select class="field" id="requestUrgency"><option>Normal</option><option>Soon</option><option>Urgent</option></select></label>
+<label class="feature-field">Preferred date<input class="field" id="preferredDate" type="date"></label>
+<label class="feature-field">Preferred time<input class="field" id="preferredTime" type="time"></label>
+</div></section>
 <button class="primary" id="request">PREVIEW DEMO REQUEST →</button><p class="note">Demo only · No live dispatch, service booking or payment.</p>
 
 <div class="trust"><div><strong>✨ Simple flow</strong>Choose, review, preview</div><div><strong>🔒 Demo safe</strong>No real mechanic contacted</div></div>
@@ -998,7 +1006,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
 <div class="step"><span class="dot">🧮</span><div style="width:100%"><b>Estimated cost breakdown</b><div class="breakdown-row"><span>Inspection</span><b id="reviewInspection">—</b></div><div class="breakdown-row"><span>Labour</span><b id="reviewLabour">—</b></div><div class="breakdown-row"><span>Parts allowance</span><b id="reviewParts">—</b></div><div class="breakdown-row"><span>Total range</span><b id="reviewTotal">—</b></div></div></div><p>This is a design preview. No mechanic will be contacted and no real booking or payment will be made.</p><button class="primary" id="confirm">CONFIRM DEMO REQUEST</button><button class="ghost" id="close">Go back and edit</button></div></div>
 
 <!-- Supabase JS v2 client library -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0">
 /* Keep demo action logging attached after every dashboard handler is assigned. */
 const mechoBaseAcceptHandler=document.getElementById('accept').onclick;
 document.getElementById('accept').onclick=()=>{
@@ -1201,7 +1209,7 @@ async function initialiseAuth() {
       return;
     }
     // Avoid duplicate profile/database loads on routine token refresh.
-    if(event==='TOKEN_REFRESHED') return;
+    if(event==='INITIAL_SESSION'||event==='SIGNED_IN'||event==='TOKEN_REFRESHED') return;
     setTimeout(() => renderAuth(session), 0);
   });
 }
@@ -1306,7 +1314,7 @@ async function finishRoleChoice(requestMechanic) {
         skills: ['General maintenance'],
         vehicle_types: ['Bike', 'Scooter', 'Car']
       });
-      if (error) throw error;
+      if (error && error.code !== '23505') throw error;
     }
     const { error: updateError } = await supabaseClient.auth.updateUser({
       data: { onboarding_completed: true, requested_role: requestMechanic ? 'mechanic' : 'customer' }
