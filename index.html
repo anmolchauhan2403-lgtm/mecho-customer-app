@@ -464,6 +464,91 @@ body{background:radial-gradient(ellipse at 8% 0%,#e7dcff 0,transparent 34%),radi
 }
 @media(max-width:370px){.login-form-wrap{padding:17px}.login-form-wrap .auth-actions{grid-template-columns:1fr}.login-proof{gap:10px;font-size:8px}}
 
+
+/* MECHO / ELECTRIC AFTERDARK — unified visual system */
+:root{
+ --bg:#080914;--card:#111321;--line:#292b40;--text:#f4f3ff;--muted:#a1a2b8;
+ --ink:#080914;--paper:#f4f3ff;--slate:#20243b;
+ --mint:#d6ff3f;--purple:#a855f7;--pink:#ff4fa3;
+ --mecho-blue:#273cff;--mecho-lime:#d6ff3f;--mecho-violet:#a855f7;--mecho-pink:#ff4fa3;
+ --shadow:0 18px 55px rgba(0,0,0,.28)
+}
+html{background:#080914}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(39,60,255,.38),transparent 34%),radial-gradient(ellipse at 88% 24%,rgba(168,85,247,.2),transparent 30%),radial-gradient(ellipse at 65% 95%,rgba(255,79,163,.13),transparent 30%),#080914!important;color:var(--text)!important}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 90%)}
+.app{background:linear-gradient(155deg,rgba(15,17,34,.97),rgba(8,9,20,.99))!important;color:var(--text)!important}
+.top,.mechanic-head{background:linear-gradient(125deg,#101225 0%,#151a3a 58%,#28205a 100%)!important;border:1px solid rgba(168,85,247,.22);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.top:after,.mechanic-head:after{border-color:#d6ff3f55!important;box-shadow:0 0 0 24px #a855f722,0 0 0 52px #273cff1c!important}
+.brand span{color:var(--mint)!important}
+.tag,.hello,.sub{color:#b9bad0!important}
+.top h1 em{color:var(--mint)!important}
+.pill{border-color:#55516f!important;background:#ffffff0c!important;color:#e9e7ff!important}
+.main{color:var(--text)!important}
+.section h2,.overview-title h2,.extra-heading h2,.service-card b,.how-card b{color:#f5f3ff!important}
+.small,.muted,.profile-detail,.service-card p,.how-card p{color:#a1a2b8!important}
+.card,.auth-card,.mechanic-profile,.customer-extra,.admin-dashboard,.metric-card,.service-card,.how-card,.feature-panel,.feature-card,.overview-card{
+ background:linear-gradient(145deg,#17192b,#101220)!important;border-color:#30324a!important;color:#f4f3ff!important;box-shadow:0 12px 32px rgba(0,0,0,.2)!important
+}
+.choice,.issue,.location,.field,.vehicle-select-field .field,select,textarea{
+ background:#0d1020!important;border-color:#34364f!important;color:#f4f3ff!important
+}
+.choice b,.issue b,.vehicle-selected-preview strong,.metric-card strong{color:#f4f3ff!important}
+.choice.active,.issue.active,.vehicle-selected-preview,.metric-feature{
+ background:linear-gradient(135deg,rgba(214,255,63,.13),rgba(168,85,247,.12))!important;border-color:#d6ff3f!important;box-shadow:0 0 0 2px #d6ff3f20,0 10px 28px #0005!important
+}
+.vehicle-selected-preview{border-color:#8d8a4b!important}
+.vehicle-selected-preview>span,.pin{background:#242746!important;color:var(--mint)!important}
+.primary,.accept,.availability-toggle:not(.offline),.admin-approve{
+ background:linear-gradient(110deg,#d6ff3f,#a8ff72)!important;color:#10120b!important;border:0!important;box-shadow:0 8px 24px #d6ff3f25!important
+}
+.secondary,.decline,.ghost{background:#17192b!important;color:#f4f3ff!important;border:1px solid #393b55!important}
+.progress-btn{background:linear-gradient(110deg,#273cff,#a855f7)!important;color:#fff!important}
+.nav{background:rgba(12,13,27,.94)!important;border:1px solid #30324a!important;backdrop-filter:blur(18px)!important;box-shadow:0 15px 40px #0008!important}
+.nav button{color:#a1a2b8!important}.nav button.active,.nav .view-switch.active{background:linear-gradient(135deg,#273cff,#6d45e8)!important;color:#fff!important}
+.nav button strong{color:inherit!important}
+.status,.badge,.overview-live{background:#24213b!important;color:#d6ff3f!important;border:1px solid #4c3b6c!important}
+.overview-kicker,.admin-kicker{color:#d6ff3f!important}
+.overview-live{border-color:#4d4d36!important}
+.overview-live i{background:#d6ff3f!important;box-shadow:0 0 0 3px #d6ff3f25!important}
+.metric-label,.metric-card small,.admin-meta,.admin-tags,.admin-footnote{color:#a1a2b8!important}
+.admin-item,.admin-empty{background:#101221!important;border-color:#34364f!important;color:#f4f3ff!important}
+.admin-reject{background:#49213a!important;color:#ff9bc5!important}
+.field::placeholder,.location input::placeholder{color:#777991!important}
+.field:focus,.location:focus-within{outline:3px solid #a855f744!important;border-color:#a855f7!important}
+.modal{background:#050610d9!important}.sheet{background:#15172a!important;color:#f4f3ff!important;border:1px solid #393b55!important}.sheet p{color:#a1a2b8!important}
+.dot{background:#242746!important;color:#d6ff3f!important}
+.trust div{background:#17192b!important;border:1px solid #30324a!important;color:#b9bad0!important}.trust strong{color:#f4f3ff!important}
+.auth-message.error{color:#ff8cb9!important}.auth-message.success{color:#d6ff3f!important}
+.login-screen{background:radial-gradient(ellipse at 8% 12%,#273cff 0%,transparent 42%),radial-gradient(ellipse at 88% 84%,#8b35d8 0%,transparent 35%),#080914!important;color:#f7f6ff!important;position:relative;isolation:isolate;overflow:hidden}
+.login-screen:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.24;background-image:linear-gradient(#ffffff1c 1px,transparent 1px),linear-gradient(90deg,#ffffff1c 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(#000,transparent 90%)}
+.login-shell{color:#f7f6ff!important}
+.login-brand span{color:#d6ff3f!important}
+.login-demo-pill,.login-secure{border-color:#4b4d6a!important;background:#ffffff0c!important;color:#d6ff3f!important}
+.login-eyebrow{color:#d6ff3f!important}
+.login-eyebrow i{background:#d6ff3f!important;box-shadow:0 0 18px #d6ff3f99!important}
+.login-copy h1,.login-copy h1 span{color:#f7f6ff!important}
+.login-copy h1 span{text-shadow:0 0 34px #a855f744!important}
+.login-copy p,.login-proof,.login-footer{color:#b7b8d0!important}
+.login-form-wrap{background:rgba(10,11,22,.92)!important;border:1px solid #42435e!important;box-shadow:0 28px 90px #0009!important;backdrop-filter:blur(18px)!important}
+.login-form-top{color:#a7a8bf!important}
+.login-form-wrap h2{color:#f7f6ff!important}
+.login-form-wrap p{color:#a7a8bf!important}
+.login-form-wrap .field{background:#111326!important;border-color:#3c3e59!important;color:#fff!important}
+.login-form-wrap .primary{background:linear-gradient(110deg,#d6ff3f,#a8ff72)!important;color:#10120b!important}
+.login-form-wrap .secondary{background:#17192b!important;border-color:#41435f!important;color:#f4f3ff!important}
+.login-foot{color:#8e90aa!important}
+.login-footer{border-color:#ffffff24!important}
+@media(min-width:760px){
+ .app{border:1px solid #30324a!important;box-shadow:0 25px 90px #0009!important}
+ .top,.mechanic-head{border-radius:0 0 30px 30px!important}
+ .nav{border-radius:18px!important}
+}
+@media(hover:hover){
+ .choice:hover,.issue:hover,.service-card:hover,.how-card:hover{transform:translateY(-3px);border-color:#a855f7!important;box-shadow:0 15px 35px #0006!important}
+ .primary:hover,.accept:hover{filter:brightness(1.06)!important}
+}
+@media(prefers-reduced-motion:reduce){.choice,.issue,.service-card,.how-card{transition:none!important}}
+
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
