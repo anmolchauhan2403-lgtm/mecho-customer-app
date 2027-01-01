@@ -829,7 +829,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
     <form id="authForm">
       <input class="field hidden" id="fullName" type="text" autocomplete="name" placeholder="Your full name" maxlength="80">
       <input class="field hidden" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Mobile number (+91 98765 43210)" maxlength="18">
-      <input class="field" id="email" type="text" inputmode="email" autocomplete="username" placeholder="Email address or mobile number" required>
+      <input class="field" id="email" type="text" inputmode="email" autocomplete="username" placeholder="Registered mobile number or existing email" required>
       <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" minlength="8" required>
       <input class="field hidden" id="phoneOtp" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter 6-digit SMS verification code" maxlength="6" pattern="[0-9]{6}">
       <div class="auth-actions"><button class="primary" id="authSubmit" type="submit">SIGN IN</button><button class="secondary" id="modeToggle" type="button">CREATE ACCOUNT</button></div>
@@ -1048,7 +1048,7 @@ function setAuthMode(mode) {
   const signup = mode === 'signup';
   const verify = mode === 'verify-phone';
   document.getElementById('authTitle').textContent = verify ? 'Verify your mobile number' : signup ? 'Create your Mecho account' : 'Welcome back';
-  document.getElementById('authIntro').textContent = verify ? 'Enter the 6-digit code sent by SMS to ' + pendingPhoneSignup + '.' : signup ? 'Your mobile number is required. Email is optional.' : 'Sign in using your registered mobile number or email.';
+  document.getElementById('authIntro').textContent = verify ? 'Enter the 6-digit code sent by SMS to ' + pendingPhoneSignup + '.' : signup ? 'Your mobile number is required. Email is optional.' : 'Sign in using your registered mobile number. Existing email accounts can still sign in with email.';
   document.getElementById('fullName').classList.toggle('hidden', !signup);
   document.getElementById('fullName').required = signup;
   document.getElementById('phone').classList.toggle('hidden', !signup);
@@ -1157,8 +1157,8 @@ async function renderAuth(session) {
   document.getElementById('mechanic').classList.toggle('active', currentUserRole === 'mechanic');
   document.getElementById('accountCard').classList.remove('hidden');
   const user = session.user;
-  document.getElementById('accountEmail').textContent = user.email || 'Signed in';
-  document.getElementById('settingsAccountEmail').textContent = user.email || '';
+  document.getElementById('accountEmail').textContent = user.email || user.phone || 'Signed in';
+  document.getElementById('settingsAccountEmail').textContent = user.email || user.phone || '';
   document.getElementById('settingsAccountName').textContent = user.user_metadata?.full_name || 'Mecho account';
   document.getElementById('helloText').textContent = 'Welcome to Mecho!';
   const profile = await loadProfile(user);
