@@ -771,6 +771,11 @@ body:has(#loginScreen.active) #aiQueryPanel{
 
 #autoDetectDemoArea{border:1px solid rgba(199,255,56,.45)!important;background:linear-gradient(100deg,#c7ff38,#8cecff)!important;color:#101026!important;font-weight:900!important;letter-spacing:.5px!important;border-radius:12px!important;min-height:44px!important}
 #locationDetectStatus{color:#c7ff38!important}
+
+/* Accepted-job mini route map */
+.mechanic-route-panel{margin:14px 0;padding:16px;border:1px solid #dce9ed;border-radius:18px;background:linear-gradient(145deg,#f8fffd,#f5f3ff);box-shadow:0 8px 24px rgba(7,27,36,.06)}
+.route-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.route-kicker{font-size:9px;font-weight:950;letter-spacing:1.3px;color:#008f7a}.route-panel-head h3{font-size:19px;margin:5px 0}.route-panel-head p{font-size:12px;line-height:1.5;color:#62747b;margin:0 0 12px;max-width:480px}.route-pin-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#e5ddff;color:#6545d8;font-size:22px;font-weight:900}.mechanic-mini-map{height:220px;width:100%;border:1px solid #dce5e9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#e9f4f1,#e9e7ff);z-index:0}.route-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:11px}.route-build-btn{border:0;border-radius:12px;background:#c7ff38;color:#101026;padding:12px 16px;font-weight:950;cursor:pointer}.route-build-btn:disabled{opacity:.6;cursor:wait}.route-external-link{font-size:11px;font-weight:900;color:#5d45d2;text-decoration:none;padding:10px}.route-status{font-size:11px;line-height:1.5;color:#60737a;margin:9px 1px 0}.route-status.error{color:#b42318}.route-status.success{color:#087a57}
+@media(min-width:760px){.mechanic-route-panel{padding:20px}.mechanic-mini-map{height:285px}}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
@@ -905,7 +910,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
 <div class="job-detail job-detail-wide"><span>REPORTED PROBLEM</span><b id="jobIssue">Puncture / flat tyre</b></div>
 <div class="job-detail"><span>JOB DIFFICULTY</span><b id="jobDifficulty">Easy</b></div><div class="job-detail"><span>URGENCY</span><b id="jobUrgency">Normal</b></div>
 <div class="job-detail job-detail-wide"><span>PREFERRED TIME</span><b id="jobPreferredTime">Not specified</b></div><div class="job-detail job-detail-wide"><span>ISSUE PHOTOS</span><p id="jobPhotoInfo">No photos attached</p><div class="upload-preview" id="jobPhotoPreview"></div></div><div class="job-detail job-detail-wide job-estimate-detail"><span>ESTIMATED REPAIR COST</span><b id="jobEstimate">₹300 – ₹800</b><p>Indicative range only; final quote may change after inspection.</p></div><div class="job-detail job-detail-wide"><span>CUSTOMER NOTES</span><p id="jobNote">No extra details provided.</p></div><div class="job-detail job-detail-wide job-location-detail"><span>📍 CUSTOMER-SHARED LOCATION · VISIBLE BEFORE ACCEPTANCE</span><b id="jobPlace">Location not entered</b><small>Demo area provided with the request. Review this location before accepting or declining.</small></div></div>
-<div class="feature-panel"><h3>Mechanic decision notes</h3><p>Record a sample reason before responding.</p><textarea id="mechanicDecisionNote" class="field" rows="2" maxlength="300" placeholder="Example: Need more information about the battery condition."></textarea></div>
+<section id="mechanicRoutePanel" class="mechanic-route-panel hidden" aria-live="polite"><div class="route-panel-head"><div><span class="route-kicker">JOB ACCEPTED · DIRECTIONS</span><h3>Route to customer</h3><p>Get a one-time location fix to preview a route to the customer’s approximate shared location.</p></div><span class="route-pin-icon">↗</span></div><div id="mechanicMiniMap" class="mechanic-mini-map" role="img" aria-label="Map showing the mechanic route to the customer"></div><div class="route-actions"><button type="button" id="buildMechanicRoute" class="route-build-btn">📍 GET ROUTE</button><a id="openExternalRoute" class="route-external-link hidden" target="_blank" rel="noopener noreferrer">OPEN IN MAPS ↗</a></div><p id="mechanicRouteStatus" class="route-status">Your location is requested only when you tap Get Route. No background tracking.</p></section><div class="feature-panel"><h3>Mechanic decision notes</h3><p>Record a sample reason before responding.</p><textarea id="mechanicDecisionNote" class="field" rows="2" maxlength="300" placeholder="Example: Need more information about the battery condition."></textarea></div>
 <div class="job-actions" id="jobActions"><button class="accept" id="accept">ACCEPT JOB</button><button class="decline" id="decline">NOT AVAILABLE</button></div><div id="jobProgress" class="hidden"><div class="step"><span class="dot">1</span><div><b>Demo accepted</b><div class="small">The sample request has been accepted.</div></div></div><div class="step"><span class="dot">2</span><div><b>Demo in progress</b><div class="small">Move the sample workflow to its final stage.</div></div></div><button class="progress-btn" id="nextStep">START DEMO</button></div></div>
 <section class="feature-panel"><h3>🔧 Inspection checklist</h3><p>Example checklist for the sample job.</p><label class="check-row"><input type="checkbox" class="inspection-check"> Confirm reported symptoms</label><label class="check-row"><input type="checkbox" class="inspection-check"> Review visible condition and safety</label><label class="check-row"><input type="checkbox" class="inspection-check"> Identify likely parts and labour</label><label class="check-row"><input type="checkbox" class="inspection-check"> Explain final estimate before work</label><div class="small" id="checklistProgress">0 of 4 checks completed</div></section>
 <section class="feature-panel"><h3>💼 Sample earnings overview</h3><p>Illustrative figures only; no real earnings or payments.</p><div class="admin-analytics-grid"><div class="admin-stat"><strong>₹2,450</strong><span>EXAMPLE WEEKLY EARNINGS</span></div><div class="admin-stat"><strong>8</strong><span>EXAMPLE COMPLETED JOBS</span></div></div></section>
@@ -951,6 +956,7 @@ body:has(#loginScreen.active) #aiQueryPanel{
 
 <!-- Supabase JS v2 client library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 // Replace ONLY these two placeholders with your Supabase Project URL and Publishable key.
 // Never put your Supabase Secret/service_role key in this file.
@@ -1414,6 +1420,54 @@ document.getElementById('request').onclick=()=>{oldRequestHandler();document.get
 const oldConfirmHandler=document.getElementById('confirm').onclick;
 document.getElementById('confirm').onclick=()=>{document.getElementById('jobDifficulty').textContent=({'Puncture / flat tyre':'Easy','Vehicle won\'t start':'Moderate','Battery problem':'Moderate','Engine problem':'Complex','Brake problem':'Moderate','Other problem':'To be assessed'})[issue]||'To be assessed';document.getElementById('jobUrgency').textContent=document.getElementById('requestUrgency').value;document.getElementById('jobPreferredTime').textContent=preferredTimeLabel();document.getElementById('jobPhotoInfo').textContent=currentPhotoNames.length?currentPhotoNames.join(', '):'No photos attached';const jp=document.getElementById('jobPhotoPreview');jp.innerHTML='';currentPhotoUrls.forEach(url=>{const img=document.createElement('img');img.alt='Customer issue photo';img.src=url;jp.appendChild(img)});document.getElementById('mechanicDecisionNote').value='';document.querySelectorAll('.inspection-check').forEach(x=>x.checked=false);document.getElementById('checklistProgress').textContent='0 of 4 checks completed';oldConfirmHandler();const h=demoRead(demoHistoryKey);h.unshift({vehicle,issue,status:'Demo request created',created:new Date().toLocaleString(),estimate:getRepairEstimate().label,urgency:document.getElementById('requestUrgency').value});demoWrite(demoHistoryKey,h.slice(0,20));logDemoActivity('Customer created a sample request for '+issue);renderDemoHistory()};
 const oldAcceptHandler=document.getElementById('accept').onclick;
+
+/* One-time mechanic GPS + approximate customer destination route, available only after accepting. */
+let mechanicRouteMap=null, mechanicRouteLayer=null;
+function resetMechanicRoute(){
+ const status=document.getElementById('mechanicRouteStatus');
+ const link=document.getElementById('openExternalRoute');
+ status.textContent='Tap Get Route to share a one-time approximate mechanic location with the route service. No background tracking.';
+ status.className='route-status';link.classList.add('hidden');link.removeAttribute('href');
+ if(mechanicRouteMap){mechanicRouteMap.remove();mechanicRouteMap=null;mechanicRouteLayer=null;}
+ document.getElementById('mechanicMiniMap').innerHTML='';
+}
+async function buildMechanicRoute(){
+ const button=document.getElementById('buildMechanicRoute'),status=document.getElementById('mechanicRouteStatus');
+ const customerText=document.getElementById('jobPlace').textContent.trim();
+ const match=customerText.match(/Approx\. location:\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/i);
+ if(!match){status.textContent='A route needs the customer’s approximate GPS location. Ask them to use Detect My Approximate Location when creating the request.';status.className='route-status error';return;}
+ if(!navigator.geolocation){status.textContent='Location is unavailable in this browser. Open the customer location in Maps instead.';status.className='route-status error';return;}
+ button.disabled=true;button.textContent='FINDING ROUTE…';status.textContent='Requesting a one-time mechanic location…';status.className='route-status';
+ navigator.geolocation.getCurrentPosition(async position=>{
+  try{
+   const destLat=Number(match[1]),destLon=Number(match[2]);
+   const startLat=Math.round(position.coords.latitude*1000)/1000,startLon=Math.round(position.coords.longitude*1000)/1000;
+   const url='https://router.project-osrm.org/route/v1/driving/'+startLon+','+startLat+';'+destLon+','+destLat+'?overview=full&geometries=geojson&steps=false';
+   const response=await fetch(url);if(!response.ok)throw new Error('Route service unavailable.');
+   const data=await response.json();if(data.code!=='Ok'||!data.routes?.length)throw new Error('No driving route could be found for these approximate locations.');
+   const route=data.routes[0],coords=route.geometry.coordinates.map(point=>[point[1],point[0]]);
+   if(!window.L)throw new Error('Map could not load. Try Open in Maps.');
+   if(mechanicRouteMap)mechanicRouteMap.remove();
+   mechanicRouteMap=L.map('mechanicMiniMap',{scrollWheelZoom:false}).setView([startLat,startLon],12);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mechanicRouteMap);
+   mechanicRouteLayer=L.polyline(coords,{color:'#7157e8',weight:5,opacity:.9}).addTo(mechanicRouteMap);
+   L.circleMarker([startLat,startLon],{radius:7,color:'#fff',weight:2,fillColor:'#16a085',fillOpacity:1}).addTo(mechanicRouteMap).bindPopup('Your approximate start');
+   L.circleMarker([destLat,destLon],{radius:7,color:'#fff',weight:2,fillColor:'#e94f9b',fillOpacity:1}).addTo(mechanicRouteMap).bindPopup('Customer approximate location');
+   mechanicRouteMap.fitBounds(mechanicRouteLayer.getBounds(),{padding:[22,22]});
+   const km=(route.distance/1000).toFixed(1),mins=Math.round(route.duration/60);
+   status.textContent='Approx. route: '+km+' km · about '+mins+' min. Traffic and exact arrival time may differ.';
+   status.className='route-status success';
+   const mapsUrl='https://www.google.com/maps/dir/?api=1&origin='+startLat+','+startLon+'&destination='+destLat+','+destLon+'&travelmode=driving';
+   const link=document.getElementById('openExternalRoute');link.href=mapsUrl;link.textContent='OPEN IN GOOGLE MAPS ↗';link.classList.remove('hidden');
+   setTimeout(()=>mechanicRouteMap?.invalidateSize(),100);
+  }catch(error){status.textContent=(error.message||'Could not build route.')+' You can try Open in Maps after a route is available.';status.className='route-status error';}
+  finally{button.disabled=false;button.textContent='↻ REFRESH ROUTE';}
+ },error=>{
+  status.textContent=error.code===1?'Location permission was not granted. Allow location to create a route, or enter Maps manually.':error.code===3?'Location request timed out. Try again.':'Could not detect your location. Check device location settings and try again.';
+  status.className='route-status error';button.disabled=false;button.textContent='📍 GET ROUTE';
+ },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+}
+document.getElementById('buildMechanicRoute').addEventListener('click',buildMechanicRoute);
 document.getElementById('accept').onclick=()=>{oldAcceptHandler();if(document.getElementById('jobStatus').textContent==='ACCEPTED'){logDemoActivity('Mechanic accepted a sample job');showToast('Sample job accepted.')}};
 const oldDeclineHandler=document.getElementById('decline').onclick;
 document.getElementById('decline').onclick=()=>{oldDeclineHandler();if(document.getElementById('jobStatus').textContent==='NOT AVAILABLE'){logDemoActivity('Mechanic declined a sample job: '+(document.getElementById('mechanicDecisionNote').value.trim()||'No reason added'));showToast('Sample job marked unavailable.')}};
@@ -1548,7 +1602,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x===b));
   document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===requestedTab));
 });
-document.getElementById('accept').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before accepting this demo request.';return;}document.getElementById('jobActions').classList.add('hidden');document.getElementById('jobProgress').classList.remove('hidden');document.getElementById('jobStatus').textContent='ACCEPTED';step=0;updateMechanicOverview();};
+document.getElementById('accept').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before accepting this demo request.';return;}document.getElementById('jobActions').classList.add('hidden');document.getElementById('jobProgress').classList.remove('hidden');document.getElementById('jobStatus').textContent='ACCEPTED';document.getElementById('mechanicRoutePanel').classList.remove('hidden');resetMechanicRoute();step=0;updateMechanicOverview();};
 document.getElementById('decline').onclick=()=>{if(currentUserRole!=='mechanic'||document.getElementById('mechanicAvailabilityText').textContent!=='● Online'){document.getElementById('mechanicFeedback').textContent='Go online before responding to this demo request.';return;}document.getElementById('jobStatus').textContent='NOT AVAILABLE';document.getElementById('jobActions').classList.add('hidden');updateMechanicOverview();};
 document.getElementById('nextStep').onclick=()=>{if(currentUserRole!=='mechanic'||(document.getElementById('jobStatus').textContent!=='ACCEPTED'&&document.getElementById('jobStatus').textContent!=='IN PROGRESS'))return;step++;if(step===1){document.getElementById('jobStatus').textContent='IN PROGRESS';document.getElementById('nextStep').textContent='COMPLETE DEMO';updateMechanicOverview();}else{step=2;document.getElementById('jobStatus').textContent='COMPLETED';document.getElementById('nextStep').textContent='DEMO COMPLETED';updateMechanicOverview();document.getElementById('nextStep').disabled=true;}};
 
