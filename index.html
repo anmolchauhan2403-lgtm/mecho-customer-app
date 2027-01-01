@@ -777,6 +777,12 @@ body:has(#loginScreen.active) #aiQueryPanel{
 .mechanic-route-panel{margin:14px 0;padding:16px;border:1px solid #dce9ed;border-radius:18px;background:linear-gradient(145deg,#f8fffd,#f5f3ff);box-shadow:0 8px 24px rgba(7,27,36,.06)}
 .route-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.route-kicker{font-size:9px;font-weight:950;letter-spacing:1.3px;color:#008f7a}.route-panel-head h3{font-size:19px;margin:5px 0}.route-panel-head p{font-size:12px;line-height:1.5;color:#62747b;margin:0 0 12px;max-width:480px}.route-pin-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#e5ddff;color:#6545d8;font-size:22px;font-weight:900}.mechanic-mini-map{height:220px;width:100%;border:1px solid #dce5e9;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#e9f4f1,#e9e7ff);z-index:0}.route-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:11px}.route-build-btn{border:0;border-radius:12px;background:#c7ff38;color:#101026;padding:12px 16px;font-weight:950;cursor:pointer}.route-build-btn:disabled{opacity:.6;cursor:wait}.route-external-link{font-size:11px;font-weight:900;color:#5d45d2;text-decoration:none;padding:10px}.route-status{font-size:11px;line-height:1.5;color:#60737a;margin:9px 1px 0}.route-status.error{color:#b42318}.route-status.success{color:#087a57}
 @media(min-width:760px){.mechanic-route-panel{padding:20px}.mechanic-mini-map{height:285px}}
+
+/* Hard guard: authenticated controls must never remain visible after logout. */
+#dashboardNav[hidden],
+#settingsPanel[aria-hidden="true"],
+#aiQueryPanel[aria-hidden="true"]{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#dashboardNav:not([hidden]){visibility:visible}
 </style></head>
 <body><div class="app">
 <section id="loginScreen" class="login-screen active" aria-label="Mecho sign in"><div class="login-shell"><header class="login-brandbar"><div><div class="login-brand">mecho<span>■</span></div><div class="login-brand-caption">MOVE. FIX. GO.</div></div><span class="login-demo-pill">DEMO PREVIEW</span></header><div class="login-layout"><div class="login-copy"><div class="login-eyebrow"><i></i> ROADSIDE SUPPORT, REIMAGINED</div><h1>Get back to<br><span>your journey.</span></h1><p>One place to explore vehicle support, understand repair estimates and discover the Mecho experience.</p><div class="login-proof"><span>01 / SIMPLE</span><span>02 / CLEAR</span><span>03 / MECHO</span></div></div><div class="login-form-wrap"><div class="login-form-top"><span>YOUR ACCOUNT</span><span class="login-secure">● SECURE ACCESS</span></div><div id="signedOutView">
@@ -1048,11 +1054,19 @@ function showMechoPublicPage(page, replace = true) {
   document.getElementById('mechanic').classList.remove('active');
   document.getElementById('accountCard').classList.add('hidden');
   document.getElementById('adminDashboard').hidden = true;
-  document.getElementById('dashboardNav').hidden = true;
-  document.getElementById('settingsPanel').setAttribute('aria-hidden', 'true');
-  document.getElementById('aiQueryPanel').setAttribute('aria-hidden', 'true');
-  document.getElementById('settingsPanel').classList.remove('open');
-  document.getElementById('aiQueryPanel').classList.remove('open');
+  const dashboardNav=document.getElementById('dashboardNav');
+  dashboardNav.hidden = true;
+  dashboardNav.style.display = 'none';
+  const settingsPanel=document.getElementById('settingsPanel');
+  settingsPanel.classList.remove('open');
+  settingsPanel.setAttribute('aria-hidden', 'true');
+  document.getElementById('settingsTab').setAttribute('aria-expanded','false');
+  document.getElementById('settingsTab').classList.remove('active');
+  const aiPanel=document.getElementById('aiQueryPanel');
+  aiPanel.classList.remove('open');
+  aiPanel.setAttribute('aria-hidden', 'true');
+  document.getElementById('aiQueryBotTab').setAttribute('aria-expanded','false');
+  document.getElementById('aiQueryBotTab').classList.remove('active');
 }
 async function renderAuth(session) {
   const signedIn = Boolean(session && session.user);
@@ -1064,6 +1078,7 @@ async function renderAuth(session) {
   }
   setMechoPage('dashboard');
   document.getElementById('dashboardNav').hidden = false;
+  document.getElementById('dashboardNav').style.display = '';
   document.getElementById('companyShowcase').hidden = true;
   document.getElementById('loginScreen').classList.remove('active');
   document.getElementById('customer').classList.toggle('active', currentUserRole !== 'mechanic');
